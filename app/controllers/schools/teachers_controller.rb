@@ -105,7 +105,7 @@ class Schools::TeachersController < ApplicationController
 
   def teacher_rows
     @school.school_memberships
-      .includes(user: [{ avatar_attachment: :blob }, { classroom_memberships: :classroom }])
+      .includes(user: [ { avatar_attachment: :blob }, { classroom_memberships: :classroom } ])
       .order(:role, :id)
       .select { |membership| membership.user.teacher? }
       .select { |membership| @teacher_status == "all" || membership.user.active? == (@teacher_status == "active") }
@@ -129,7 +129,7 @@ class Schools::TeachersController < ApplicationController
       .filter_map(&:classroom)
       .select { |classroom| classroom.school_id == @school.id }
       .uniq(&:id)
-      .sort_by { |classroom| [classroom.grade || Float::INFINITY, classroom.name.to_s, classroom.id] }
+      .sort_by { |classroom| [ classroom.grade || Float::INFINITY, classroom.name.to_s, classroom.id ] }
   end
 
   def teacher_school_role_label(membership)
@@ -199,5 +199,4 @@ class Schools::TeachersController < ApplicationController
           .pluck(:classroom_id)
       end
   end
-
 end

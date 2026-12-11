@@ -357,9 +357,9 @@ RSpec.describe "Coupon template management", type: :request do
       sign_in teacher
 
       [
-        ["JPEG 쿠폰", "image/jpeg"],
-        ["PNG 쿠폰", "image/png"],
-        ["WebP 쿠폰", "image/webp"]
+        [ "JPEG 쿠폰", "image/jpeg" ],
+        [ "PNG 쿠폰", "image/png" ],
+        [ "WebP 쿠폰", "image/webp" ]
       ].each do |title, content_type|
         post coupon_templates_path,
           params: {

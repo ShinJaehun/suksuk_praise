@@ -13,7 +13,7 @@ RSpec.describe ComplimentKings::Pick, type: :service do
       result = described_class.call(classroom: classroom, period: "daily", now: Time.zone.local(2026, 4, 7, 12, 0, 0))
 
       expect(result.period).to eq("daily")
-      expect(result.winners).to eq([student])
+      expect(result.winners).to eq([ student ])
       expect(result.compliment_count).to eq(2)
     end
 
@@ -31,7 +31,7 @@ RSpec.describe ComplimentKings::Pick, type: :service do
 
       result = described_class.call(classroom: classroom, period: "weekly", now: Time.zone.local(2026, 4, 8, 12, 0, 0))
 
-      expect(result.winners).to eq([weekly_winner])
+      expect(result.winners).to eq([ weekly_winner ])
       expect(result.compliment_count).to eq(2)
     end
 
@@ -49,7 +49,7 @@ RSpec.describe ComplimentKings::Pick, type: :service do
 
       result = described_class.call(classroom: classroom, period: "monthly", now: Time.zone.local(2026, 4, 20, 12, 0, 0))
 
-      expect(result.winners).to eq([monthly_winner])
+      expect(result.winners).to eq([ monthly_winner ])
       expect(result.compliment_count).to eq(2)
     end
 
@@ -66,7 +66,7 @@ RSpec.describe ComplimentKings::Pick, type: :service do
 
       result = described_class.call(classroom: classroom, period: "daily", now: Time.zone.local(2026, 4, 7, 12, 0, 0))
 
-      expect(result.winners).to eq([first, second])
+      expect(result.winners).to eq([ first, second ])
       expect(result.compliment_count).to eq(1)
     end
 
@@ -84,7 +84,7 @@ RSpec.describe ComplimentKings::Pick, type: :service do
 
       result = described_class.call(classroom: classroom, period: "daily", now: Time.zone.local(2026, 4, 7, 12, 0, 0))
 
-      expect(result.winners).to eq([active_student])
+      expect(result.winners).to eq([ active_student ])
     end
   end
 end

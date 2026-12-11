@@ -56,7 +56,7 @@ RSpec.describe "Classroom teacher assignment boundary", type: :request do
 
       expect do
         post classrooms_path, params: {
-          classroom: { name: "관리자 생성 학급", school_id: school.id, grade: 2, teacher_ids: [teacher.id] }
+          classroom: { name: "관리자 생성 학급", school_id: school.id, grade: 2, teacher_ids: [ teacher.id ] }
         }
       end.not_to change { ClassroomMembership.teacher.count }
 
@@ -70,7 +70,7 @@ RSpec.describe "Classroom teacher assignment boundary", type: :request do
 
       expect do
         post classrooms_path, params: {
-          classroom: { name: "관리자 생성 학급", grade: 3, teacher_ids: [manager.id] }
+          classroom: { name: "관리자 생성 학급", grade: 3, teacher_ids: [ manager.id ] }
         }
       end.not_to change { ClassroomMembership.teacher.count }
 
@@ -88,7 +88,7 @@ RSpec.describe "Classroom teacher assignment boundary", type: :request do
       sign_in admin
 
       patch classroom_path(classroom), params: {
-        classroom: { name: "변경 학급", grade: 4, teacher_ids: [other_teacher.id] }
+        classroom: { name: "변경 학급", grade: 4, teacher_ids: [ other_teacher.id ] }
       }
 
       expect(response).to redirect_to(classroom_path(classroom))
@@ -102,7 +102,7 @@ RSpec.describe "Classroom teacher assignment boundary", type: :request do
       sign_in manager
 
       patch classroom_path(classroom), params: {
-        classroom: { name: "변경 학급", grade: 4, teacher_ids: [other_teacher.id] }
+        classroom: { name: "변경 학급", grade: 4, teacher_ids: [ other_teacher.id ] }
       }
 
       expect(response).to redirect_to(classroom_path(classroom))

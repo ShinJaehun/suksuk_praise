@@ -19,7 +19,7 @@ RSpec.describe User, type: :model do
     end
 
     it "returns admin avatar keys" do
-      expect(described_class.avatar_keys_for("admin")).to eq(["admin"])
+      expect(described_class.avatar_keys_for("admin")).to eq([ "admin" ])
     end
 
     it "returns an empty array for unknown gender" do

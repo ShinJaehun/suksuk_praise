@@ -222,7 +222,7 @@ class Classrooms::CouponDrawsController < ApplicationController
     Classroom::COMPLIMENT_KING_PERIODS.filter_map do |period|
       next unless enabled_periods.include?(period)
 
-      [period, ComplimentKings::Pick.call(classroom: @classroom, period: period)]
+      [ period, ComplimentKings::Pick.call(classroom: @classroom, period: period) ]
     end.to_h
   end
 
@@ -240,18 +240,18 @@ class Classrooms::CouponDrawsController < ApplicationController
 
   def normalized_basis_and_mode(basis_param, mode_param)
     basis = case basis_param
-            when "manual" then "manual"
-            when "weekly" then "weekly"
-            when "monthly" then "monthly"
-            else "daily"
-            end
+    when "manual" then "manual"
+    when "weekly" then "weekly"
+    when "monthly" then "monthly"
+    else "daily"
+    end
     mode = if mode_param.present?
              mode_param.to_s
-           else
+    else
              basis == "manual" ? "default" : "#{basis}_top"
-           end
+    end
 
-    [basis, mode]
+    [ basis, mode ]
   end
 
   def build_kpi_counts_for(user:, classroom:)

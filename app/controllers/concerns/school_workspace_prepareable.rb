@@ -60,7 +60,7 @@ module SchoolWorkspacePrepareable
 
   def closures_by_date(closures, range)
     closures.each_with_object(Hash.new { |hash, key| hash[key] = [] }) do |closure, grouped|
-      ([closure.starts_on, range.begin].max..[closure.ends_on, range.end].min).each do |date|
+      ([ closure.starts_on, range.begin ].max..[ closure.ends_on, range.end ].min).each do |date|
         grouped[date] << closure
       end
     end

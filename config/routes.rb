@@ -1,6 +1,6 @@
 Rails.application.routes.draw do
   post "/rails/active_storage/direct_uploads",
-    to: ->(_env) { [404, { "Content-Type" => "text/plain" }, ["Not Found"]] }
+    to: ->(_env) { [ 404, { "Content-Type" => "text/plain" }, [ "Not Found" ] ] }
 
   devise_for :users, controllers: {
     registrations: "users/registrations",
@@ -28,11 +28,11 @@ Rails.application.routes.draw do
   #   end
   # end
 
-  resources :users, only: [:show] do
-    resources :messages, only: [:create], controller: "user_messages"
+  resources :users, only: [ :show ] do
+    resources :messages, only: [ :create ], controller: "user_messages"
   end
 
-  resources :classrooms, except: [:edit, :update] do
+  resources :classrooms, except: [ :edit, :update ] do
     resource :members, only: :show, module: :classrooms
     resource :student_card_alert_state, only: :show, module: :classrooms
     get "members/students/names/edit",
@@ -62,8 +62,8 @@ Rails.application.routes.draw do
         to: "classrooms/student_logins#regenerate_student_login_token"
     end
 
-    resources :students, controller: "classroom_students", only: [:new, :create, :show, :edit, :update, :destroy] do
-      resources :messages, only: [:index, :create], controller: "classroom_student_messages"
+    resources :students, controller: "classroom_students", only: [ :new, :create, :show, :edit, :update, :destroy ] do
+      resources :messages, only: [ :index, :create ], controller: "classroom_student_messages"
       resources :coupons, only: :create, controller: "user_coupons"
       collection do
         get :bulk_new,
@@ -83,7 +83,7 @@ Rails.application.routes.draw do
     end
 
     # RESTful 하게 칭찬은 교실 리소스 하위에 생성
-    resources :compliments, only: [:new, :create]
+    resources :compliments, only: [ :new, :create ]
   end
 
   get "/classrooms/:id/edit",
@@ -153,12 +153,12 @@ Rails.application.routes.draw do
   end
 
   # CouponEvent logs (teacher/admin unified)
-  resources :coupon_events, only: [:index]
+  resources :coupon_events, only: [ :index ]
 
   namespace :admin do
     root to: redirect("/schools")
 
-    resources :teachers, only: [:index, :new, :create, :edit, :update] do
+    resources :teachers, only: [ :index, :new, :create, :edit, :update ] do
       patch :deactivate, on: :member
       patch :reactivate, on: :member
     end
@@ -172,7 +172,6 @@ Rails.application.routes.draw do
       delete "managers/:user_id", to: "school_managers#destroy", as: :manager
     end
 
-    resources :coupon_templates, except: [:show]
+    resources :coupon_templates, except: [ :show ]
   end
-
 end

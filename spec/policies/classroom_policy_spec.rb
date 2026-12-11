@@ -136,7 +136,6 @@ RSpec.describe ClassroomPolicy do
       expect(policy.draw_coupon?).to eq(true)
       expect(policy.destroy?).to eq(false)
     end
-
   end
 
   describe "settings permissions" do
@@ -193,7 +192,7 @@ RSpec.describe ClassroomPolicy do
     end
 
     it "rejects an unassigned teacher, student, and guest" do
-      users = [create(:user, :teacher), create(:user, :student), nil]
+      users = [ create(:user, :teacher), create(:user, :student), nil ]
 
       users.each do |user|
         policy = described_class.new(user, classroom)

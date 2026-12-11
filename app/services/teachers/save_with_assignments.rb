@@ -193,7 +193,7 @@ module Teachers
     def copy_persistence_errors(error)
       record = error.respond_to?(:record) ? error.record : nil
       if record.equal?(teacher)
-        return
+        nil
       elsif record&.errors&.any?
         record.errors.full_messages.each { |message| teacher.errors.add(:base, message) }
       else

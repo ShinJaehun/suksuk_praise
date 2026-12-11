@@ -18,13 +18,13 @@ class CouponTemplatesController < ApplicationController
 
   def new
     authorize CouponTemplate
-    @bucket = current_user.admin? && params[:bucket] == 'library' ? 'library' : 'personal'
+    @bucket = current_user.admin? && params[:bucket] == "library" ? "library" : "personal"
 
     # bucket에 따라 기본값을 다르게 설정한다.
     # - library: 관리자가 바로 사용할 수 있도록 active=true, weight=50 (기존 동작 유지)
     # - personal: 기본은 비활성/가중치 0에서 시작 → 저장 후 목록에서 버튼으로 조정
     default_attrs =
-      if @bucket == 'library'
+      if @bucket == "library"
         { active: true,  weight: 50 }
       else
         { active: false, weight: 0 }
@@ -44,13 +44,13 @@ class CouponTemplatesController < ApplicationController
     authorize CouponTemplate
 
     bucket = if current_user.admin? &&
-                (params[:bucket] == 'library' ||
-                  params.dig(:coupon_template, :bucket) == 'library')
-               'library'
-             else
-               'personal'
-             end
-    @is_library = bucket == 'library'
+                (params[:bucket] == "library" ||
+                  params.dig(:coupon_template, :bucket) == "library")
+               "library"
+    else
+               "personal"
+    end
+    @is_library = bucket == "library"
 
     @coupon_template = CouponTemplate.new(
       coupon_template_params.merge(
@@ -59,22 +59,22 @@ class CouponTemplatesController < ApplicationController
       )
     )
 
-    if bucket == 'personal'
+    if bucket == "personal"
       @coupon_template.active = false
       @coupon_template.weight = 0
     end
 
     if @coupon_template.save
-      message = t('coupon_templates.flash.created')
+      message = t("coupon_templates.flash.created")
 
-      if bucket == 'library'
+      if bucket == "library"
         load_library!
 
         respond_to do |f|
           f.html { redirect_to coupon_templates_path, notice: message }
           f.turbo_stream do
             flash.now[:notice] = message
-            render :create_library, layout: 'application'
+            render :create_library, layout: "application"
           end
         end
       else
@@ -85,7 +85,7 @@ class CouponTemplatesController < ApplicationController
           f.html { redirect_to coupon_templates_path, notice: message }
           f.turbo_stream do
             flash.now[:notice] = message
-            render :create, layout: 'application'
+            render :create, layout: "application"
           end
         end
       end
@@ -95,8 +95,8 @@ class CouponTemplatesController < ApplicationController
         f.html { render :new, status: :unprocessable_content }
         f.turbo_stream do
           render turbo_stream: turbo_stream.update(
-            'modal',
-            partial: 'coupon_templates/new_modal'
+            "modal",
+            partial: "coupon_templates/new_modal"
           ), status: :unprocessable_content
         end
       end
@@ -116,24 +116,24 @@ class CouponTemplatesController < ApplicationController
     # - personal(교사용): title/image만 수정, weight/active는 버튼/토글로만 조정
     attrs = coupon_template_params
 
-    if @coupon_template.bucket == 'personal'
+    if @coupon_template.bucket == "personal"
       # personal 세트에서는 title/image만 허용
       # (permit 반환값은 ActionController::Parameters 이므로 slice 사용 가능)
       attrs = attrs.slice(:title, :image)
     end
 
     if @coupon_template.update(attrs)
-      message = t('coupon_templates.flash.updated')
+      message = t("coupon_templates.flash.updated")
 
       load_personal!
 
-      load_library! if current_user.admin? && @coupon_template.bucket == 'library'
+      load_library! if current_user.admin? && @coupon_template.bucket == "library"
 
       respond_to do |f|
         f.html { redirect_to coupon_templates_path, notice: message }
         f.turbo_stream do
           flash.now[:notice] = message
-          render :update, layout: 'application'
+          render :update, layout: "application"
         end
       end
     else
@@ -141,8 +141,8 @@ class CouponTemplatesController < ApplicationController
         f.html { render :edit, status: :unprocessable_content }
         f.turbo_stream do
           render turbo_stream: turbo_stream.update(
-            'modal',
-            partial: 'coupon_templates/edit_modal'
+            "modal",
+            partial: "coupon_templates/edit_modal"
           ), status: :unprocessable_content
         end
       end
@@ -157,15 +157,15 @@ class CouponTemplatesController < ApplicationController
 
     load_personal!
 
-    message = t('coupon_templates.flash.toggled')
+    message = t("coupon_templates.flash.toggled")
 
-    load_library! if current_user.admin? && @coupon_template.bucket == 'library'
+    load_library! if current_user.admin? && @coupon_template.bucket == "library"
 
     respond_to do |f|
       f.html { redirect_to coupon_templates_path, notice: message }
       f.turbo_stream do
         flash.now[:notice] = message
-        render :update, layout: 'application'
+        render :update, layout: "application"
       end
     end
   end
@@ -178,17 +178,17 @@ class CouponTemplatesController < ApplicationController
     authorize source, :adopt?
 
     # 이미 source_template_id로 가져온 적 있으면 멱등 처리
-    existing_by_source = CouponTemplate.find_by(created_by_id: current_user.id, bucket: 'personal',
+    existing_by_source = CouponTemplate.find_by(created_by_id: current_user.id, bucket: "personal",
                                                 source_template_id: source.id)
     if existing_by_source
       load_personal!
       load_library!
-      message = t('coupon_templates.flash.already_in_personal')
+      message = t("coupon_templates.flash.already_in_personal")
       respond_to do |f|
         f.html { redirect_to coupon_templates_path, notice: message }
         f.turbo_stream do
           flash.now[:notice] = message
-          render :adopt, layout: 'application'
+          render :adopt, layout: "application"
         end
       end
       return
@@ -200,12 +200,12 @@ class CouponTemplatesController < ApplicationController
 
       load_personal!
       load_library!
-      message = t('coupon_templates.flash.title_conflict')
+      message = t("coupon_templates.flash.title_conflict")
       respond_to do |f|
         f.html { redirect_to coupon_templates_path, alert: message }
         f.turbo_stream do
           flash.now[:alert] = message
-          render :adopt, layout: 'application'
+          render :adopt, layout: "application"
         end
       end
       return
@@ -220,12 +220,12 @@ class CouponTemplatesController < ApplicationController
       log_image_copy_failure(source, e)
       load_personal!
       load_library!
-      message = t('coupon_templates.flash.image_copy_failed')
+      message = t("coupon_templates.flash.image_copy_failed")
       respond_to do |f|
         f.html { redirect_to coupon_templates_path, alert: message }
         f.turbo_stream do
           flash.now[:alert] = message
-          render :adopt, layout: 'application'
+          render :adopt, layout: "application"
         end
       end
       return
@@ -234,12 +234,12 @@ class CouponTemplatesController < ApplicationController
     load_personal!
     load_library!
 
-    message = t('coupon_templates.flash.adopted')
+    message = t("coupon_templates.flash.adopted")
     respond_to do |f|
       f.html { redirect_to coupon_templates_path, notice: message }
       f.turbo_stream do
         flash.now[:notice] = message
-        render :adopt, layout: 'application'
+        render :adopt, layout: "application"
       end
     end
   end
@@ -249,12 +249,12 @@ class CouponTemplatesController < ApplicationController
     begin
       # 발급 이력이 없으면 정상 삭제
       @coupon_template.destroy!
-      message = t('coupon_templates.flash.deleted', default: '삭제했습니다.')
+      message = t("coupon_templates.flash.deleted", default: "삭제했습니다.")
     rescue ActiveRecord::DeleteRestrictionError
       # 발급 이력이 있으면 삭제 대신 숨김 처리
       @coupon_template.update!(active: false)
-      message = t('coupon_templates.flash.deactivated_instead',
-                  default: '이미 발급한 쿠폰이 있어 삭제할 수 없어 비활성화했습니다.')
+      message = t("coupon_templates.flash.deactivated_instead",
+                  default: "이미 발급한 쿠폰이 있어 삭제할 수 없어 비활성화했습니다.")
     end
 
     # 프레임 갱신에 쓸 데이터 준비
@@ -266,7 +266,7 @@ class CouponTemplatesController < ApplicationController
       f.html { redirect_to coupon_templates_path, notice: message }
       f.turbo_stream do
         flash.now[:notice] = message
-        render :destroy, layout: 'application'
+        render :destroy, layout: "application"
       end
     end
   end
@@ -276,19 +276,19 @@ class CouponTemplatesController < ApplicationController
 
     remove_coupon_image!
 
-    if @coupon_template.bucket == 'library'
+    if @coupon_template.bucket == "library"
       load_library!
     else
       load_personal!
     end
 
-    message = t('coupon_templates.flash.image_removed')
+    message = t("coupon_templates.flash.image_removed")
 
     respond_to do |f|
       f.html { redirect_to coupon_templates_path, notice: message }
       f.turbo_stream do
         flash.now[:notice] = message
-        render :remove_image, layout: 'application'
+        render :remove_image, layout: "application"
       end
     end
   end
@@ -300,21 +300,21 @@ class CouponTemplatesController < ApplicationController
     snapped = ((@coupon_template.weight.to_i + amount).clamp(0, 100) / 10.0).round * 10
 
     # --- 라이브러리: admin이 개별 템플릿 weight만 조정 (합 100 강제 안 함) ---
-    if @coupon_template.bucket == 'library' && current_user.admin?
+    if @coupon_template.bucket == "library" && current_user.admin?
       @coupon_template.update!(weight: snapped)
 
       load_personal!
       load_library! # => @library + @library_active_weight_sum 갱신
 
       flash.now[:notice] = "라이브러리 가중치를 #{snapped}으로 변경했습니다."
-      return render :update, layout: 'application'
+      return render :update, layout: "application"
     end
 
     # --- personal: 합계/정규화 신경 쓰지 않고 단순히 weight만 조정 ---
     if snapped == 0
       # weight=0이면 자동으로 비활성화(이것만 유지)
       @coupon_template.update!(weight: 0, active: false)
-      flash.now[:notice] = '가중치를 0으로 내려 비활성화했습니다.'
+      flash.now[:notice] = "가중치를 0으로 내려 비활성화했습니다."
     else
       @coupon_template.update!(weight: snapped)
       flash.now[:notice] = "가중치를 #{snapped}으로 변경했어요."
@@ -323,13 +323,13 @@ class CouponTemplatesController < ApplicationController
     # personal 전체 다시 그림(합계/버튼 disabled 반영)
     load_personal!
 
-    render :update, layout: 'application' # (= personal 프레임 replace)
+    render :update, layout: "application" # (= personal 프레임 replace)
   end
 
   def rebalance_personal
     authorize CouponTemplate, :rebalance_equal?
     CouponTemplates::WeightBalancer.normalize!(current_user)
-    reload_personal_and_flash!('활성 쿠폰을 균등 분배했습니다.')
+    reload_personal_and_flash!("활성 쿠폰을 균등 분배했습니다.")
   end
 
   def rebalance_library
@@ -340,8 +340,8 @@ class CouponTemplatesController < ApplicationController
 
     load_library!
     reload_personal_and_flash!(
-      t('coupon_templates.flash.library_rebalanced',
-        default: '라이브러리 활성 쿠폰의 가중치를 균등 분배했습니다.')
+      t("coupon_templates.flash.library_rebalanced",
+        default: "라이브러리 활성 쿠폰의 가중치를 균등 분배했습니다.")
     )
   end
 
@@ -392,12 +392,12 @@ class CouponTemplatesController < ApplicationController
 
     message =
       if created.positive?
-        t('coupon_templates.flash.adopt_all',
+        t("coupon_templates.flash.adopt_all",
           created_count: created,
           skipped_count: skipped,
           image_copy_failed_count: image_copy_failed)
       else
-        t('coupon_templates.flash.adopt_all_nothing',
+        t("coupon_templates.flash.adopt_all_nothing",
           skipped_count: skipped,
           image_copy_failed_count: image_copy_failed)
       end
@@ -406,7 +406,7 @@ class CouponTemplatesController < ApplicationController
       f.html { redirect_to coupon_templates_path, notice: message }
       f.turbo_stream do
         flash.now[:notice] = message
-        render :adopt_all_from_library, layout: 'application'
+        render :adopt_all_from_library, layout: "application"
       end
     end
   end
@@ -423,10 +423,10 @@ class CouponTemplatesController < ApplicationController
 
   def set_form_mode
     @is_library =
-      if action_name == 'new'
-        current_user.admin? && params[:bucket] == 'library'
+      if action_name == "new"
+        current_user.admin? && params[:bucket] == "library"
       else
-        @coupon_template&.bucket == 'library'
+        @coupon_template&.bucket == "library"
       end
   end
 
@@ -459,7 +459,7 @@ class CouponTemplatesController < ApplicationController
       row.can_decrease_weight =
         weight > 0
       row.decrease_title =
-        row.can_decrease_weight ? nil : I18n.t('coupon_templates.titles.minimum_weight')
+        row.can_decrease_weight ? nil : I18n.t("coupon_templates.titles.minimum_weight")
 
       # 증가 버튼: 개별 쿠폰의 현재 허용 범위만 확인
       row.can_increase_weight = weight < 100
@@ -467,7 +467,7 @@ class CouponTemplatesController < ApplicationController
         if row.can_increase_weight
           nil
         else
-          I18n.t('coupon_templates.titles.maximum_weight')
+          I18n.t("coupon_templates.titles.maximum_weight")
         end
 
       # ON/OFF 토글: weight=0 인 비활성 상태에서는 활성화할 수 없음
@@ -475,7 +475,7 @@ class CouponTemplatesController < ApplicationController
         !(!active && weight == 0)
       row.toggle_title =
         if !active && weight == 0
-          I18n.t('coupon_templates.titles.zero_weight_cannot_activate')
+          I18n.t("coupon_templates.titles.zero_weight_cannot_activate")
         else
           nil
         end
@@ -516,7 +516,7 @@ class CouponTemplatesController < ApplicationController
       f.html { redirect_to coupon_templates_path, notice: message }
       f.turbo_stream do
         flash.now[:notice] = message
-        render :update, layout: 'application'
+        render :update, layout: "application"
       end
     end
   end
@@ -534,7 +534,7 @@ class CouponTemplatesController < ApplicationController
       active: source.active,
       weight: source.weight,
       default_image_key: source.default_image_key,
-      bucket: 'personal',
+      bucket: "personal",
       created_by_id: current_user.id,
       source_template_id: source.id
     )

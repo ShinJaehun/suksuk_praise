@@ -13,7 +13,7 @@ class AddStudentNumberToClassroomMemberships < ActiveRecord::Migration[7.1]
       "student_number IS NULL OR student_number > 0",
       name: CHECK_NAME
     add_index :classroom_memberships,
-      [:classroom_id, :student_number],
+      [ :classroom_id, :student_number ],
       unique: true,
       where: INDEX_CONDITION,
       name: INDEX_NAME

@@ -42,7 +42,7 @@ RSpec.describe 'Admin teacher school and classroom assignments', type: :request 
     post admin_teachers_path, params: {
       user: valid_teacher_params,
       school_id: '',
-      classroom_ids: ['']
+      classroom_ids: [ '' ]
     }
 
     created_teacher = User.teacher.find_by!(email: valid_teacher_params[:email])
@@ -57,7 +57,7 @@ RSpec.describe 'Admin teacher school and classroom assignments', type: :request 
     post admin_teachers_path, params: {
       user: valid_teacher_params,
       school_id: school.id,
-      classroom_ids: ['']
+      classroom_ids: [ '' ]
     }
 
     created_teacher = User.teacher.find_by!(email: valid_teacher_params[:email])
@@ -93,10 +93,10 @@ RSpec.describe 'Admin teacher school and classroom assignments', type: :request 
            params: {
              user: valid_teacher_params,
              school_id: school.id,
-             classroom_ids: [other_classroom.id]
+             classroom_ids: [ other_classroom.id ]
            },
            headers: { 'Accept' => Mime[:turbo_stream].to_s }
-    end.not_to(change { [User.count, SchoolMembership.count, ClassroomMembership.count, CouponTemplate.count] })
+    end.not_to(change { [ User.count, SchoolMembership.count, ClassroomMembership.count, CouponTemplate.count ] })
 
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include('선택한 학교에 속하지 않은 학급이 포함되어 있습니다.')
@@ -108,14 +108,14 @@ RSpec.describe 'Admin teacher school and classroom assignments', type: :request 
     sign_in admin
 
     [
-      { school_id: '', classroom_ids: [classroom.id], message: '학교 소속이 없으면 담당 학급을 지정할 수 없습니다.' },
-      { school_id: school.id, classroom_ids: [missing_id], message: '선택한 학급을 찾을 수 없습니다.' }
+      { school_id: '', classroom_ids: [ classroom.id ], message: '학교 소속이 없으면 담당 학급을 지정할 수 없습니다.' },
+      { school_id: school.id, classroom_ids: [ missing_id ], message: '선택한 학급을 찾을 수 없습니다.' }
     ].each do |invalid_params|
       expect do
         post admin_teachers_path,
              params: { user: valid_teacher_params }.merge(invalid_params.except(:message)),
              headers: { 'Accept' => Mime[:turbo_stream].to_s }
-      end.not_to(change { [User.count, SchoolMembership.count, ClassroomMembership.count, CouponTemplate.count] })
+      end.not_to(change { [ User.count, SchoolMembership.count, ClassroomMembership.count, CouponTemplate.count ] })
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include(invalid_params[:message])
@@ -135,10 +135,10 @@ RSpec.describe 'Admin teacher school and classroom assignments', type: :request 
            params: {
              user: valid_teacher_params,
              school_id: school.id,
-             classroom_ids: [classroom.id]
+             classroom_ids: [ classroom.id ]
            },
            headers: { 'Accept' => Mime[:turbo_stream].to_s }
-    end.not_to(change { [User.count, SchoolMembership.count, ClassroomMembership.count, CouponTemplate.count] })
+    end.not_to(change { [ User.count, SchoolMembership.count, ClassroomMembership.count, CouponTemplate.count ] })
 
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include('담당 학급을 저장하지 못했습니다.')
@@ -155,7 +155,7 @@ RSpec.describe 'Admin teacher school and classroom assignments', type: :request 
 
     patch admin_teacher_path(teacher), params: {
       school_id: school.id,
-      classroom_ids: [kept_classroom.id, added_classroom.id]
+      classroom_ids: [ kept_classroom.id, added_classroom.id ]
     }
 
     expect(response).to redirect_to(edit_admin_teacher_path(teacher))
@@ -188,7 +188,7 @@ RSpec.describe 'Admin teacher school and classroom assignments', type: :request 
     create(:classroom_membership, user: teacher, classroom: classroom, role: :teacher)
     sign_in admin
 
-    patch admin_teacher_path(teacher), params: { school_id: '', classroom_ids: [''] }
+    patch admin_teacher_path(teacher), params: { school_id: '', classroom_ids: [ '' ] }
 
     expect(response).to redirect_to(edit_admin_teacher_path(teacher))
     expect(teacher.reload.school_membership).to be_nil
@@ -204,9 +204,9 @@ RSpec.describe 'Admin teacher school and classroom assignments', type: :request 
     sign_in admin
 
     [
-      { school_id: '', classroom_ids: [existing_classroom.id], message: '학교 소속이 없으면 담당 학급을 지정할 수 없습니다.' },
-      { school_id: school.id, classroom_ids: [other_classroom.id], message: '선택한 학교에 속하지 않은 학급이 포함되어 있습니다.' },
-      { school_id: school.id, classroom_ids: [missing_id], message: '선택한 학급을 찾을 수 없습니다.' }
+      { school_id: '', classroom_ids: [ existing_classroom.id ], message: '학교 소속이 없으면 담당 학급을 지정할 수 없습니다.' },
+      { school_id: school.id, classroom_ids: [ other_classroom.id ], message: '선택한 학교에 속하지 않은 학급이 포함되어 있습니다.' },
+      { school_id: school.id, classroom_ids: [ missing_id ], message: '선택한 학급을 찾을 수 없습니다.' }
     ].each do |invalid_params|
       patch admin_teacher_path(teacher),
             params: invalid_params.except(:message),
@@ -247,7 +247,7 @@ RSpec.describe 'Admin teacher school and classroom assignments', type: :request 
     sign_in admin
 
     patch admin_teacher_path(teacher),
-          params: { school_id: other_school.id, classroom_ids: [new_classroom.id] },
+          params: { school_id: other_school.id, classroom_ids: [ new_classroom.id ] },
           headers: { 'Accept' => Mime[:turbo_stream].to_s }
 
     expect(response).to have_http_status(:unprocessable_content)
@@ -264,7 +264,7 @@ RSpec.describe 'Admin teacher school and classroom assignments', type: :request 
     patch admin_teacher_path(teacher), params: {
       user: { name: '변조된 이름', email: 'changed@example.com', password: 'changed-password', role: 'admin' },
       school_id: school.id,
-      classroom_ids: [classroom.id],
+      classroom_ids: [ classroom.id ],
       school_membership: { role: 'manager' }
     }
 
@@ -280,7 +280,7 @@ RSpec.describe 'Admin teacher school and classroom assignments', type: :request 
     sign_in admin
 
     patch admin_teacher_path(student),
-          params: { school_id: school.id, classroom_ids: [create(:classroom, school: school).id] },
+          params: { school_id: school.id, classroom_ids: [ create(:classroom, school: school).id ] },
           headers: { 'Accept' => Mime[:turbo_stream].to_s }
 
     expect(response).to have_http_status(:unprocessable_content)

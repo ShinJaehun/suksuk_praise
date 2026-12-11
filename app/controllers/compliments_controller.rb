@@ -107,7 +107,6 @@ class ComplimentsController < ApplicationController
       end
       f.json { render json: { ok: false, error: e.message }, status: :unprocessable_content }
     end
-
   end
 
   private

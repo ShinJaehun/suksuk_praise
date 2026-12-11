@@ -19,11 +19,11 @@ RSpec.describe Classrooms::IndexContext do
     older = create(:classroom, school: school, created_at: 2.days.ago)
     newer = create(:classroom, school: school, created_at: 1.day.ago)
     create(:classroom, school: school, created_at: Time.current)
-    scope = Classroom.where(id: [older.id, newer.id])
+    scope = Classroom.where(id: [ older.id, newer.id ])
 
     classrooms = described_class.new(classrooms_scope: scope).classrooms.load
 
-    expect(classrooms).to eq([newer, older])
+    expect(classrooms).to eq([ newer, older ])
     expect(classrooms).to all(satisfy { |classroom| classroom.association(:school).loaded? })
   end
 

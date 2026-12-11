@@ -28,7 +28,7 @@ RSpec.describe 'Classroom students', type: :request do
         create(:user, :student, name: '2번 학생', gender: 'girl'),
         create(:user, :student, name: '번호 없음 A', gender: 'girl')
       ]
-      [5, nil, 1, 2, nil].each_with_index do |number, index|
+      [ 5, nil, 1, 2, nil ].each_with_index do |number, index|
         create(:classroom_membership,
           classroom: classroom,
           user: students[index],
@@ -55,10 +55,10 @@ RSpec.describe 'Classroom students', type: :request do
 
       cards = Nokogiri::HTML(response.body).css('[data-student-card]')
       expect(cards.map { |card| card['data-student-id'].to_i }).to eq(
-        [students[2], students[3], students[0], students[4], students[1]].map(&:id)
+        [ students[2], students[3], students[0], students[4], students[1] ].map(&:id)
       )
       expect(cards.map { |card| card.at_css('[data-student-number]').text.squish }).to eq(
-        ['1번', '2번', '5번', '번호 미지정', '번호 미지정']
+        [ '1번', '2번', '5번', '번호 미지정', '번호 미지정' ]
       )
       expect(response.body).not_to include(inactive_student.name, '12번')
     end
@@ -371,11 +371,11 @@ RSpec.describe 'Classroom students', type: :request do
 
     it 'requires a positive integer student number on individual create' do
       [
-        ['', '출석번호를 입력해 주세요.'],
-        ['0', '출석번호는 1 이상의 정수여야 합니다.'],
-        ['-1', '출석번호는 1 이상의 정수여야 합니다.'],
-        ['1.5', '출석번호는 1 이상의 정수여야 합니다.'],
-        ['abc', '출석번호는 1 이상의 정수여야 합니다.']
+        [ '', '출석번호를 입력해 주세요.' ],
+        [ '0', '출석번호는 1 이상의 정수여야 합니다.' ],
+        [ '-1', '출석번호는 1 이상의 정수여야 합니다.' ],
+        [ '1.5', '출석번호는 1 이상의 정수여야 합니다.' ],
+        [ 'abc', '출석번호는 1 이상의 정수여야 합니다.' ]
       ].each do |student_number, message|
         expect do
           post classroom_students_path(classroom),
@@ -558,7 +558,7 @@ RSpec.describe 'Classroom students', type: :request do
     end
 
     it 'rejects invalid student counts without using legacy gender counts' do
-      ['', '0', '-1', '1.5', 'abc'].each do |student_count|
+      [ '', '0', '-1', '1.5', 'abc' ].each do |student_count|
         post bulk_preview_classroom_students_path(classroom),
              params: {
                student_count: student_count,
@@ -712,16 +712,16 @@ RSpec.describe 'Classroom students', type: :request do
 
     it 'rejects each invalid roster field and preserves the submitted row' do
       invalid_rows = [
-        [{ student_number: '', name: '학생', gender: 'boy', avatar_key: 'boy01' }, '출석번호를 입력해 주세요.'],
-        [{ student_number: '0', name: '학생', gender: 'boy', avatar_key: 'boy01' }, '출석번호는 1 이상의 정수여야 합니다.'],
-        [{ student_number: '-1', name: '학생', gender: 'boy', avatar_key: 'boy01' }, '출석번호는 1 이상의 정수여야 합니다.'],
-        [{ student_number: '1.5', name: '학생', gender: 'boy', avatar_key: 'boy01' }, '출석번호는 1 이상의 정수여야 합니다.'],
-        [{ student_number: 'abc', name: '학생', gender: 'boy', avatar_key: 'boy01' }, '출석번호는 1 이상의 정수여야 합니다.'],
-        [{ student_number: '7', name: '', gender: 'boy', avatar_key: 'boy01' }, '이름을 입력해 주세요.'],
-        [{ student_number: '7', name: '학생', gender: '', avatar_key: '' }, '성별을 선택해 주세요.'],
-        [{ student_number: '7', name: '학생', gender: 'other', avatar_key: 'boy01' }, '성별을 선택해 주세요.'],
-        [{ student_number: '7', name: '학생', gender: 'boy', avatar_key: '' }, '썸네일을 선택해 주세요.'],
-        [{ student_number: '7', name: '학생', gender: 'boy', avatar_key: 'girl01' }, '썸네일을 확인해 주세요.']
+        [ { student_number: '', name: '학생', gender: 'boy', avatar_key: 'boy01' }, '출석번호를 입력해 주세요.' ],
+        [ { student_number: '0', name: '학생', gender: 'boy', avatar_key: 'boy01' }, '출석번호는 1 이상의 정수여야 합니다.' ],
+        [ { student_number: '-1', name: '학생', gender: 'boy', avatar_key: 'boy01' }, '출석번호는 1 이상의 정수여야 합니다.' ],
+        [ { student_number: '1.5', name: '학생', gender: 'boy', avatar_key: 'boy01' }, '출석번호는 1 이상의 정수여야 합니다.' ],
+        [ { student_number: 'abc', name: '학생', gender: 'boy', avatar_key: 'boy01' }, '출석번호는 1 이상의 정수여야 합니다.' ],
+        [ { student_number: '7', name: '', gender: 'boy', avatar_key: 'boy01' }, '이름을 입력해 주세요.' ],
+        [ { student_number: '7', name: '학생', gender: '', avatar_key: '' }, '성별을 선택해 주세요.' ],
+        [ { student_number: '7', name: '학생', gender: 'other', avatar_key: 'boy01' }, '성별을 선택해 주세요.' ],
+        [ { student_number: '7', name: '학생', gender: 'boy', avatar_key: '' }, '썸네일을 선택해 주세요.' ],
+        [ { student_number: '7', name: '학생', gender: 'boy', avatar_key: 'girl01' }, '썸네일을 확인해 주세요.' ]
       ]
 
       invalid_rows.each do |row, message|
@@ -1571,10 +1571,10 @@ RSpec.describe 'Classroom students', type: :request do
       sign_in student
 
       [
-        ['', '', '새 PIN을 입력해 주세요.'],
-        ['123', '123', '새 PIN은 4자리 숫자여야 합니다.'],
-        ['12ab', '12ab', '새 PIN은 4자리 숫자여야 합니다.'],
-        ['4321', '1111', '새 PIN 확인이 일치하지 않습니다.']
+        [ '', '', '새 PIN을 입력해 주세요.' ],
+        [ '123', '123', '새 PIN은 4자리 숫자여야 합니다.' ],
+        [ '12ab', '12ab', '새 PIN은 4자리 숫자여야 합니다.' ],
+        [ '4321', '1111', '새 PIN 확인이 일치하지 않습니다.' ]
       ].each do |pin, confirmation, message|
         patch classroom_student_path(classroom, student), params: {
           user: { student_pin: pin, student_pin_confirmation: confirmation }

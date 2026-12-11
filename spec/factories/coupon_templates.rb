@@ -5,6 +5,6 @@ FactoryBot.define do
     active { true }
     bucket { "personal" }
 
-    association :created_by, factory: [:user, :teacher]
+    association :created_by, factory: [ :user, :teacher ]
   end
 end

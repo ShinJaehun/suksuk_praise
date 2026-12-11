@@ -153,7 +153,7 @@ RSpec.describe 'Compliment events', type: :request do
     manager = create(:user, :teacher)
     create(:school_membership, :manager, school: classroom.school, user: manager)
 
-    [student, create(:user, :teacher), manager].each do |user|
+    [ student, create(:user, :teacher), manager ].each do |user|
       sign_in user
       get compliment_events_path
 
@@ -308,7 +308,7 @@ RSpec.describe 'Compliment events', type: :request do
                           reason: '담당 학생 칭찬')
     sign_in teacher
 
-    [other_membership.id, teacher_membership.id, '999999', 'invalid'].each do |membership_id|
+    [ other_membership.id, teacher_membership.id, '999999', 'invalid' ].each do |membership_id|
       get compliment_events_path(classroom_id: classroom.id, student_membership_id: membership_id)
 
       expect(response.body).not_to include('외부 학생 칭찬')
@@ -574,7 +574,7 @@ RSpec.describe 'Compliment events', type: :request do
   it 'shows the compliment log link only to admins and teachers with assigned classrooms' do
     create(:compliment_preset, user: teacher, title: '친구와 사이좋게 지냄')
 
-    [teacher, create(:user, :admin)].each do |user|
+    [ teacher, create(:user, :admin) ].each do |user|
       sign_in user
       get classrooms_path
 
@@ -586,7 +586,7 @@ RSpec.describe 'Compliment events', type: :request do
     manager = create(:user, :teacher)
     create(:school_membership, :manager, school: classroom.school, user: manager)
 
-    [student, create(:user, :teacher), manager].each do |user|
+    [ student, create(:user, :teacher), manager ].each do |user|
       sign_in user
       get root_path
       follow_redirect! if response.redirect?
@@ -597,7 +597,7 @@ RSpec.describe 'Compliment events', type: :request do
   end
 
   it 'shows the compliment phrase management link to teachers and admins without classroom inference' do
-    [teacher, create(:user, :teacher), create(:user, :admin)].each do |user|
+    [ teacher, create(:user, :teacher), create(:user, :admin) ].each do |user|
       sign_in user
       get root_path
       follow_redirect! if response.redirect?

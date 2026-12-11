@@ -174,7 +174,7 @@ RSpec.describe 'Classroom members', type: :request do
       create(:user, :student, name: '활성 2'),
       create(:user, :student, name: '활성 번호 없음 A')
     ]
-    [5, nil, 1, 2, nil].each_with_index do |number, index|
+    [ 5, nil, 1, 2, nil ].each_with_index do |number, index|
       create(:classroom_membership,
              classroom: classroom,
              user: active_students[index],
@@ -188,7 +188,7 @@ RSpec.describe 'Classroom members', type: :request do
       create(:user, :student, name: '비활성 5 A'),
       create(:user, :student, name: '비활성 번호 없음')
     ]
-    [5, 1, 5, nil].each_with_index do |number, index|
+    [ 5, 1, 5, nil ].each_with_index do |number, index|
       create(:classroom_membership,
              classroom: classroom,
              user: inactive_students[index],
@@ -201,16 +201,16 @@ RSpec.describe 'Classroom members', type: :request do
     get classroom_members_path(classroom, status: 'active')
     active_rows = Nokogiri::HTML(response.body).css('[data-student-membership-row]')
     expect(active_rows.map { |row| row['data-student-id'].to_i }).to eq(
-      [active_students[2], active_students[3], active_students[0], active_students[4], active_students[1]].map(&:id)
+      [ active_students[2], active_students[3], active_students[0], active_students[4], active_students[1] ].map(&:id)
     )
     expect(active_rows.map { |row| row.at_css('[data-student-number]').text.squish }).to eq(
-      ['1번', '2번', '5번', '번호 미지정', '번호 미지정']
+      [ '1번', '2번', '5번', '번호 미지정', '번호 미지정' ]
     )
 
     get classroom_members_path(classroom, status: 'inactive')
     inactive_rows = Nokogiri::HTML(response.body).css('[data-student-membership-row]')
     expect(inactive_rows.map { |row| row['data-student-id'].to_i }).to eq(
-      [inactive_students[1], inactive_students[2], inactive_students[0], inactive_students[3]].map(&:id)
+      [ inactive_students[1], inactive_students[2], inactive_students[0], inactive_students[3] ].map(&:id)
     )
     expect(response.body).to include(
       reactivate_classroom_student_path(classroom, inactive_students[1])
@@ -345,7 +345,7 @@ RSpec.describe 'Classroom members', type: :request do
 
     rows = Nokogiri::HTML(response.body).css('[data-student-roster-editor-target="row"]')
     expect(rows.map { |row| row['id'] }).to eq(
-      [active_one, active_two, inactive_one, inactive_nil].map do |membership|
+      [ active_one, active_two, inactive_one, inactive_nil ].map do |membership|
         "name_row_classroom_membership_#{membership.id}"
       end
     )
@@ -461,10 +461,10 @@ RSpec.describe 'Classroom members', type: :request do
       expect(first_membership.reload.student_number).to eq(3)
       expect(second_membership.reload.student_number).to eq(4)
       expect(first.reload.attributes.values_at('name', 'gender', 'avatar_key', 'role')).to eq(
-        ['첫 수정', 'girl', 'girl02', 'student']
+        [ '첫 수정', 'girl', 'girl02', 'student' ]
       )
       expect(second.reload.attributes.values_at('name', 'gender', 'avatar_key')).to eq(
-        ['둘 수정', 'boy', 'boy02']
+        [ '둘 수정', 'boy', 'boy02' ]
       )
       expect(first_membership).to be_active
     end
@@ -487,7 +487,7 @@ RSpec.describe 'Classroom members', type: :request do
       expect(response).to redirect_to(classroom_members_path(classroom))
       expect(membership.reload.student_number).to eq(8)
       expect(student.reload.attributes.values_at('name', 'gender', 'avatar_key')).to eq(
-        ['수정 이름', 'boy', 'girl01']
+        [ '수정 이름', 'boy', 'girl01' ]
       )
     end
 
@@ -509,7 +509,7 @@ RSpec.describe 'Classroom members', type: :request do
       expect(response.body).to include('성별에 맞는 썸네일을 선택해 주세요.')
       expect(membership.reload.student_number).to eq(7)
       expect(student.reload.attributes.values_at('name', 'gender', 'avatar_key')).to eq(
-        ['기존 이름', 'boy', 'boy01']
+        [ '기존 이름', 'boy', 'boy01' ]
       )
     end
 
@@ -529,7 +529,7 @@ RSpec.describe 'Classroom members', type: :request do
       }
 
       expect(response).to redirect_to(classroom_members_path(classroom))
-      expect(student.reload.attributes.values_at('gender', 'avatar_key')).to eq(['girl', 'girl01'])
+      expect(student.reload.attributes.values_at('gender', 'avatar_key')).to eq([ 'girl', 'girl01' ])
     end
 
     it 'swaps two active student numbers without violating the unique index' do
@@ -554,7 +554,7 @@ RSpec.describe 'Classroom members', type: :request do
     end
 
     it 'supports a three-student number cycle' do
-      memberships = [1, 2, 3].map do |number|
+      memberships = [ 1, 2, 3 ].map do |number|
         student = create(:user, :student, name: "#{number}번")
         create(:classroom_membership, classroom: classroom, user: student, role: 'student',
                                       student_number: number)
@@ -569,7 +569,7 @@ RSpec.describe 'Classroom members', type: :request do
         }
       }
 
-      expect(memberships.map { |membership| membership.reload.student_number }).to eq([2, 3, 1])
+      expect(memberships.map { |membership| membership.reload.student_number }).to eq([ 2, 3, 1 ])
     end
 
     it 'allows clearing a number and editing a legacy student without assigning gender' do
@@ -646,7 +646,7 @@ RSpec.describe 'Classroom members', type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include('3번 출석번호가 중복되었습니다.')
       expect(students[0].reload.name).to eq('학생 0')
-      expect(memberships.map { |membership| membership.reload.student_number }).to eq([1, 2, 3])
+      expect(memberships.map { |membership| membership.reload.student_number }).to eq([ 1, 2, 3 ])
     end
 
     it 'allows inactive students to share numbers with active and inactive students' do
@@ -667,7 +667,7 @@ RSpec.describe 'Classroom members', type: :request do
       }
 
       expect(response).to redirect_to(classroom_members_path(classroom, status: 'inactive'))
-      expect(inactive_memberships.map { |membership| membership.reload.student_number }).to eq([7, 7])
+      expect(inactive_memberships.map { |membership| membership.reload.student_number }).to eq([ 7, 7 ])
       expect(active_membership.reload.student_number).to eq(7)
     end
 
@@ -694,7 +694,7 @@ RSpec.describe 'Classroom members', type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include('성별에 맞는 썸네일을 선택해 주세요.')
       expect(first.reload.attributes.values_at('name', 'gender', 'avatar_key')).to eq(
-        ['첫 원본', 'boy', 'boy01']
+        [ '첫 원본', 'boy', 'boy01' ]
       )
       expect(first_membership.reload.student_number).to eq(1)
       expect(second_membership.reload.student_number).to eq(2)
@@ -745,8 +745,8 @@ RSpec.describe 'Classroom members', type: :request do
       }
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(students.map { |student| student.reload.name }).to eq(['원본 0', '원본 1'])
-      expect(memberships.map { |membership| membership.reload.student_number }).to eq([1, 2])
+      expect(students.map { |student| student.reload.name }).to eq([ '원본 0', '원본 1' ])
+      expect(memberships.map { |membership| membership.reload.student_number }).to eq([ 1, 2 ])
     end
 
     it 'handles a database number race without leaving temporary nil values' do
@@ -768,7 +768,7 @@ RSpec.describe 'Classroom members', type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include('출석번호가 중복되었습니다.')
-      expect(memberships.map { |membership| membership.reload.student_number }).to eq([1, 2])
+      expect(memberships.map { |membership| membership.reload.student_number }).to eq([ 1, 2 ])
     end
 
     it 'lets a classroom teacher update active student names' do

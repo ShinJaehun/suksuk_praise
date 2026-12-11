@@ -12,8 +12,8 @@ class CouponTemplatePolicy < ApplicationPolicy
     # 관리자: admin 소유 + bucket=library (active 여부 무관) 조회/수정 가능
     def self.library_scope(user, scope)
       base = scope.joins(:created_by)
-                  .merge(User.where(role: 'admin'))
-                  .where(bucket: 'library')
+                  .merge(User.where(role: "admin"))
+                  .where(bucket: "library")
       base = base.where(active: true) unless user&.admin?
       base
         .select(:id, :title, :weight, :active, :default_image_key, :created_by_id, :bucket)

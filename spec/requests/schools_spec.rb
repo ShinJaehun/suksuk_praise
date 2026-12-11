@@ -71,7 +71,7 @@ RSpec.describe 'School workspaces', type: :request do
   end
 
   it 'redirects a member or manager index to their only school without exposing others' do
-    [member, manager].each do |teacher|
+    [ member, manager ].each do |teacher|
       sign_in teacher
       get schools_path
       expect(response).to redirect_to(school_path(school))
@@ -109,7 +109,7 @@ RSpec.describe 'School workspaces', type: :request do
   end
 
   it 'allows members and managers to view only their school' do
-    [member, manager].each do |teacher|
+    [ member, manager ].each do |teacher|
       sign_in teacher
       get school_path(school)
       expect(response).to have_http_status(:ok)
@@ -210,7 +210,7 @@ RSpec.describe 'School workspaces', type: :request do
   end
 
   it 'rejects an unassigned teacher and a student' do
-    [create(:user, :teacher), create(:user, :student)].each do |user|
+    [ create(:user, :teacher), create(:user, :student) ].each do |user|
       sign_in user
       get school_path(school)
       expect(response).to have_http_status(:not_found)

@@ -10,7 +10,7 @@ class CreateCouponEvents < ActiveRecord::Migration[7.1]
 
       t.timestamps
     end
-    
+
     add_index :coupon_events, :action
     add_index :coupon_events, :created_at
   end

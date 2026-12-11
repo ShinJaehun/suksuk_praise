@@ -35,10 +35,10 @@ class Admin::TeachersController < Admin::BaseController
 
     if result&.success?
       redirect_to admin_teachers_path,
-                  notice: t('admin.teachers.create.success'),
+                  notice: t("admin.teachers.create.success"),
                   status: :see_other
     else
-      flash.now[:alert] = t('admin.teachers.create.failure')
+      flash.now[:alert] = t("admin.teachers.create.failure")
       load_school_assignment_form
       render :new, formats: :html, status: :unprocessable_content
     end
@@ -53,14 +53,14 @@ class Admin::TeachersController < Admin::BaseController
     authorize @teacher, @teacher.teacher? ? :update? : :index?
 
     unless @teacher.teacher?
-      @teacher.errors.add(:base, t('admin.teachers.errors.teacher_required'))
+      @teacher.errors.add(:base, t("admin.teachers.errors.teacher_required"))
       load_edit_form
       render :edit, formats: :html, status: :unprocessable_content
       return
     end
 
     unless school_selection_submitted? && classroom_selection_submitted?
-      @teacher.errors.add(:base, t('admin.teachers.errors.assignment_selection_required'))
+      @teacher.errors.add(:base, t("admin.teachers.errors.assignment_selection_required"))
       load_edit_form
       render :edit, formats: :html, status: :unprocessable_content
       return
@@ -80,7 +80,7 @@ class Admin::TeachersController < Admin::BaseController
 
     if result&.success?
       redirect_to edit_admin_teacher_path(@teacher),
-                  notice: t('admin.teachers.update.success'),
+                  notice: t("admin.teachers.update.success"),
                   status: :see_other
     else
       load_edit_form
@@ -105,7 +105,7 @@ class Admin::TeachersController < Admin::BaseController
             .teacher
             .with_attached_avatar
             .includes(school_membership: :school, classroom_memberships: :classroom)
-    scope = scope.where(active: @teacher_status == 'active') unless @teacher_status == 'all'
+    scope = scope.where(active: @teacher_status == "active") unless @teacher_status == "all"
 
     if @selected_school
       scope = scope.joins(:school_membership)
@@ -119,12 +119,12 @@ class Admin::TeachersController < Admin::BaseController
                                .select(&:teacher?)
                                .map(&:classroom)
                                .compact
-                               .sort_by { |classroom| [classroom.grade || Float::INFINITY, classroom.name.to_s, classroom.id] }
+                               .sort_by { |classroom| [ classroom.grade || Float::INFINITY, classroom.name.to_s, classroom.id ] }
            membership = teacher.school_membership
 
            {
              teacher: teacher,
-             school_name: school&.name || t('admin.teachers.index.unassigned_school'),
+             school_name: school&.name || t("admin.teachers.index.unassigned_school"),
              school_color_key: school&.color_key,
              school_role: membership&.role,
              school_role_label: teacher_school_role_label(teacher),
@@ -134,7 +134,7 @@ class Admin::TeachersController < Admin::BaseController
   end
 
   def prepare_school_filter
-    @teacher_status = params[:status].presence_in(%w[active inactive all]) || 'active'
+    @teacher_status = params[:status].presence_in(%w[active inactive all]) || "active"
     @filter_schools = policy_scope(School).order(:name, :id).load
     @selected_school = @filter_schools.detect { |school| school.id == school_filter_id }
   end
@@ -148,9 +148,9 @@ class Admin::TeachersController < Admin::BaseController
 
   def teacher_school_role_label(teacher)
     membership = teacher.school_membership
-    return t('admin.teachers.index.unassigned_role') unless membership
+    return t("admin.teachers.index.unassigned_role") unless membership
 
-    t(membership.manager? ? 'admin.teachers.index.manager' : 'admin.teachers.index.member')
+    t(membership.manager? ? "admin.teachers.index.manager" : "admin.teachers.index.member")
   end
 
   def set_teacher
@@ -164,10 +164,10 @@ class Admin::TeachersController < Admin::BaseController
   def update_teacher_status(active)
     if @teacher.update(active: active, remember_created_at: nil)
       redirect_to edit_admin_teacher_path(@teacher),
-                  notice: t(active ? 'teacher_status.reactivated' : 'teacher_status.deactivated'),
+                  notice: t(active ? "teacher_status.reactivated" : "teacher_status.deactivated"),
                   status: :see_other
     else
-      @teacher.errors.add(:base, t('teacher_status.failure')) if @teacher.errors.empty?
+      @teacher.errors.add(:base, t("teacher_status.failure")) if @teacher.errors.empty?
       load_edit_form
       render :edit, formats: :html, status: :unprocessable_content
     end
@@ -178,14 +178,14 @@ class Admin::TeachersController < Admin::BaseController
   end
 
   def avatar_keys_for_gender(gender)
-    return User::TEACHER_MALE_AVATAR_KEYS if gender == 'male'
-    return User::TEACHER_FEMALE_AVATAR_KEYS if gender == 'female'
+    return User::TEACHER_MALE_AVATAR_KEYS if gender == "male"
+    return User::TEACHER_FEMALE_AVATAR_KEYS if gender == "female"
 
     teacher_avatar_keys
   end
 
   def teacher_avatar_keys
-    User.avatar_keys_for_role('teacher')
+    User.avatar_keys_for_role("teacher")
   end
 
   def selected_school
@@ -199,7 +199,7 @@ class Admin::TeachersController < Admin::BaseController
     end
 
     @school_selection_invalid = true
-    @teacher.errors.add(:base, t('admin.teachers.errors.school_not_found'))
+    @teacher.errors.add(:base, t("admin.teachers.errors.school_not_found"))
     nil
   end
 
@@ -217,13 +217,13 @@ class Admin::TeachersController < Admin::BaseController
 
     if valid_raw_ids.size != raw_ids.size || Classroom.where(id: requested_ids).count != requested_ids.size
       @classroom_selection_invalid = true
-      @teacher.errors.add(:base, t('admin.teachers.errors.classroom_not_found'))
+      @teacher.errors.add(:base, t("admin.teachers.errors.classroom_not_found"))
     elsif !school_selection_invalid? && school.nil? && requested_ids.any?
       @classroom_selection_invalid = true
-      @teacher.errors.add(:base, t('admin.teachers.errors.school_required_for_classrooms'))
+      @teacher.errors.add(:base, t("admin.teachers.errors.school_required_for_classrooms"))
     elsif school && Classroom.where(id: requested_ids).where.not(school_id: school.id).exists?
       @classroom_selection_invalid = true
-      @teacher.errors.add(:base, t('admin.teachers.errors.classroom_school_mismatch'))
+      @teacher.errors.add(:base, t("admin.teachers.errors.classroom_school_mismatch"))
     elsif school&.inactive?
       current_ids = @teacher.classroom_memberships.teacher.pluck(:classroom_id)
       if (requested_ids - current_ids).any?
@@ -280,5 +280,4 @@ class Admin::TeachersController < Admin::BaseController
   def teacher_assignment_params
     @teacher_assignment_params ||= params.permit(:school_id, classroom_ids: [])
   end
-
 end

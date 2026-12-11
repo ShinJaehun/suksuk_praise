@@ -9,8 +9,8 @@ class CreateUserMessages < ActiveRecord::Migration[7.1]
       t.timestamps
     end
 
-    add_index :user_messages, [:classroom_id, :sender_id, :recipient_id, :created_at],
+    add_index :user_messages, [ :classroom_id, :sender_id, :recipient_id, :created_at ],
       name: "idx_user_messages_on_conversation"
-    add_index :user_messages, [:recipient_id, :created_at]
+    add_index :user_messages, [ :recipient_id, :created_at ]
   end
 end

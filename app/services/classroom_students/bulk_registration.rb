@@ -149,7 +149,7 @@ module ClassroomStudents
         errors[row[:index]] = row_errors if row_errors.any?
       end
 
-      [errors[:base] || errors.values.flatten.first, errors.except(:base)]
+      [ errors[:base] || errors.values.flatten.first, errors.except(:base) ]
     end
 
     def validate_row(row, duplicate_numbers, existing_numbers)
@@ -211,7 +211,7 @@ module ClassroomStudents
     end
 
     def error_for(row, message)
-      row ? { row[:index] => [message] } : {}
+      row ? { row[:index] => [ message ] } : {}
     end
 
     def failure(error, row_errors)

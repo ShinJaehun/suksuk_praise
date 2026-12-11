@@ -12,7 +12,7 @@ class ClassroomPolicy < ApplicationPolicy
       if user&.active_teacher?
         return scope.joins(:school, :classroom_memberships)
                     .merge(School.active)
-                    .where(classroom_memberships: { user_id: user.id, role: 'teacher' })
+                    .where(classroom_memberships: { user_id: user.id, role: "teacher" })
                     .distinct
       end
 
@@ -20,7 +20,7 @@ class ClassroomPolicy < ApplicationPolicy
       if user&.student?
         return scope.joins(:school, :classroom_memberships)
                     .merge(School.active)
-                    .where(classroom_memberships: { user_id: user.id, role: 'student', status: 'active' })
+                    .where(classroom_memberships: { user_id: user.id, role: "student", status: "active" })
                     .distinct
       end
 
@@ -112,7 +112,7 @@ class ClassroomPolicy < ApplicationPolicy
   def teacher_of?(classroom)
     return false unless user&.active_teacher?
 
-    classroom.classroom_memberships.exists?(user_id: user.id, role: 'teacher')
+    classroom.classroom_memberships.exists?(user_id: user.id, role: "teacher")
   end
 
   def member_of?(classroom)
@@ -127,6 +127,6 @@ class ClassroomPolicy < ApplicationPolicy
   def student_of?(classroom)
     return false unless user&.student?
 
-    classroom.classroom_memberships.exists?(user_id: user.id, role: 'student', status: 'active')
+    classroom.classroom_memberships.exists?(user_id: user.id, role: "student", status: "active")
   end
 end

@@ -5,7 +5,7 @@ class ApplicationController < ActionController::Base
   include Pagy::Method
 
   helper_method :navigation_context
-  
+
   before_action :configure_permitted_parameters, if: :devise_controller?
   before_action :expire_inactive_teacher_session
   before_action :expire_student_session_if_inactive
@@ -37,8 +37,8 @@ class ApplicationController < ActionController::Base
   protected
 
   def configure_permitted_parameters
-    devise_parameter_sanitizer.permit(:sign_up, keys: [:name])
-    devise_parameter_sanitizer.permit(:account_update, keys: [:name, :gender, :avatar_key])
+    devise_parameter_sanitizer.permit(:sign_up, keys: [ :name ])
+    devise_parameter_sanitizer.permit(:account_update, keys: [ :name, :gender, :avatar_key ])
   end
 
 

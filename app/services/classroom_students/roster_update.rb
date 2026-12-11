@@ -172,7 +172,7 @@ module ClassroomStudents
     def validate_final_active_student_numbers(memberships_by_id)
       submitted_numbers = memberships_by_id.transform_values(&:student_number)
       final_numbers = @classroom.classroom_memberships.student.active.map do |membership|
-        [membership, submitted_numbers.fetch(membership.id.to_s, membership.student_number)]
+        [ membership, submitted_numbers.fetch(membership.id.to_s, membership.student_number) ]
       end
 
       final_numbers

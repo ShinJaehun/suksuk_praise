@@ -100,7 +100,7 @@ RSpec.describe "Classroom form settings", type: :request do
             name: "담당 교사 없는 교실",
             school_id: school.id,
             grade: 4,
-            teacher_ids: [teacher.id.to_s]
+            teacher_ids: [ teacher.id.to_s ]
           }
         }
       end.to change(Classroom, :count).by(1)
@@ -126,7 +126,6 @@ RSpec.describe "Classroom form settings", type: :request do
       expect(classroom.classroom_memberships.teacher.exists?(user: teacher)).to eq(false)
       expect(classroom.classroom_memberships.teacher.exists?(user: admin)).to eq(false)
     end
-
   end
 
   describe "GET /classrooms/:id/edit" do

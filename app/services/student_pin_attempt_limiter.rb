@@ -41,12 +41,12 @@ class StudentPinAttemptLimiter
   end
 
   def failure_key
-    digest = Digest::SHA256.hexdigest([classroom_id, student_id, remote_ip].join(":"))
+    digest = Digest::SHA256.hexdigest([ classroom_id, student_id, remote_ip ].join(":"))
     "#{KEY_PREFIX}:failures:#{digest}"
   end
 
   def block_key
-    digest = Digest::SHA256.hexdigest([classroom_id, student_id, remote_ip].join(":"))
+    digest = Digest::SHA256.hexdigest([ classroom_id, student_id, remote_ip ].join(":"))
     "#{KEY_PREFIX}:blocked:#{digest}"
   end
 

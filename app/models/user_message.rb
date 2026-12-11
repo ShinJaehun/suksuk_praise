@@ -56,7 +56,7 @@ class UserMessage < ApplicationRecord
   def exactly_one_student_participant_for_now
     return if sender.blank? || recipient.blank?
 
-    student_count = [sender, recipient].count(&:student?)
+    student_count = [ sender, recipient ].count(&:student?)
     return if student_count == 1
 
     errors.add(:base, "현재는 teacher/admin 과 student 사이 메시지만 보낼 수 있습니다.")
@@ -65,7 +65,7 @@ class UserMessage < ApplicationRecord
   def non_student_participant_must_be_teacher_or_admin
     return if sender.blank? || recipient.blank?
 
-    [sender, recipient].each do |participant|
+    [ sender, recipient ].each do |participant|
       next if participant.student? || participant.teacher? || participant.admin?
 
       errors.add(:base, "허용되지 않은 발신자/수신자입니다.")
@@ -88,7 +88,7 @@ class UserMessage < ApplicationRecord
   end
 
   def student_participant_must_have_active_membership
-    student = [sender, recipient].find(&:student?)
+    student = [ sender, recipient ].find(&:student?)
     return if student.blank? || classroom.blank?
     return if classroom.classroom_memberships.exists?(user_id: student.id, role: "student", status: "active")
 
@@ -96,7 +96,7 @@ class UserMessage < ApplicationRecord
   end
 
   def teacher_participants_must_be_active
-    return unless [sender, recipient].compact.any? { |participant| participant.teacher? && participant.inactive? }
+    return unless [ sender, recipient ].compact.any? { |participant| participant.teacher? && participant.inactive? }
 
     errors.add(:base, I18n.t("user_messages.errors.inactive_teacher_participant"))
   end
@@ -123,10 +123,10 @@ class UserMessage < ApplicationRecord
     errors.add(:base, "원글과 같은 교실 맥락에서만 답글을 달 수 있습니다.") unless classroom_id == parent_message.classroom_id
 
     if sender&.student?
-      errors.add(:base, "본인이 참여한 원글에만 답글을 달 수 있습니다.") unless [parent_message.sender_id, parent_message.recipient_id].include?(sender_id)
+      errors.add(:base, "본인이 참여한 원글에만 답글을 달 수 있습니다.") unless [ parent_message.sender_id, parent_message.recipient_id ].include?(sender_id)
       errors.add(:base, "원글의 상대 참여자에게만 답글을 보낼 수 있습니다.") unless recipient_id == other_root_participant_id(sender_id)
     elsif sender&.teacher? || sender&.admin?
-      errors.add(:base, "학생이 참여한 원글에만 답글을 달 수 있습니다.") unless [parent_message.sender, parent_message.recipient].any?(&:student?)
+      errors.add(:base, "학생이 참여한 원글에만 답글을 달 수 있습니다.") unless [ parent_message.sender, parent_message.recipient ].any?(&:student?)
       errors.add(:base, "원글의 학생 참여자에게만 답글을 보낼 수 있습니다.") unless recipient_id == root_student_participant_id
     else
       errors.add(:base, "허용되지 않은 답글 작성자입니다.")

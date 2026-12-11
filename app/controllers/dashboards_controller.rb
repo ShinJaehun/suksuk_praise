@@ -41,7 +41,7 @@ class DashboardsController < ApplicationController
     @period = params[:period].presence_in(PERIODS) || "week"
     @metric = params[:metric].presence_in(METRICS) || "compliments"
     set_period_range
-    @period_options = PERIODS.map { |period| [t("dashboard.filters.#{period}"), period] }
+    @period_options = PERIODS.map { |period| [ t("dashboard.filters.#{period}"), period ] }
 
     @accessible_classrooms = policy_scope(Classroom).joins(:school).merge(School.active)
     if @show_school_filter

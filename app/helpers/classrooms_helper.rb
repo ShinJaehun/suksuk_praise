@@ -20,7 +20,7 @@ module ClassroomsHelper
       else "lg:grid-cols-3"
       end
 
-    [base, columns].join(" ")
+    [ base, columns ].join(" ")
   end
 
   def compliment_king_card_classes(section)
@@ -74,7 +74,7 @@ module ClassroomsHelper
         "bg-amber-400 text-amber-950 hover:bg-amber-500"
       end
 
-    [base, tone].join(" ")
+    [ base, tone ].join(" ")
   end
 
   def compliment_king_issued_badge

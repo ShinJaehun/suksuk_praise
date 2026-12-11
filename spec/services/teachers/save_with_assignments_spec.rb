@@ -54,7 +54,7 @@ RSpec.describe Teachers::SaveWithAssignments do
     result = call_service(
       teacher: teacher,
       school: school,
-      classroom_ids: [kept.id, added.id]
+      classroom_ids: [ kept.id, added.id ]
     )
 
     expect(result).to be_success
@@ -83,7 +83,7 @@ RSpec.describe Teachers::SaveWithAssignments do
     result = call_service(
       teacher: teacher,
       school: school,
-      classroom_ids: [requested.id]
+      classroom_ids: [ requested.id ]
     )
 
     expect(result).to be_success
@@ -116,7 +116,7 @@ RSpec.describe Teachers::SaveWithAssignments do
     result = call_service(
       teacher: teacher,
       school: new_school,
-      classroom_ids: [new_classroom.id]
+      classroom_ids: [ new_classroom.id ]
     )
 
     expect(result).to be_success
@@ -175,7 +175,7 @@ RSpec.describe Teachers::SaveWithAssignments do
     result = call_service(
       teacher: teacher,
       school: nil,
-      classroom_ids: [classroom.id]
+      classroom_ids: [ classroom.id ]
     )
 
     expect(result).not_to be_success
@@ -192,7 +192,7 @@ RSpec.describe Teachers::SaveWithAssignments do
     result = call_service(
       teacher: teacher,
       school: school,
-      classroom_ids: [other_classroom.id]
+      classroom_ids: [ other_classroom.id ]
     )
 
     expect(result).not_to be_success
@@ -207,7 +207,7 @@ RSpec.describe Teachers::SaveWithAssignments do
     result = call_service(
       teacher: teacher,
       school: create(:school),
-      classroom_ids: [Classroom.maximum(:id).to_i + 10_000]
+      classroom_ids: [ Classroom.maximum(:id).to_i + 10_000 ]
     )
 
     expect(result).not_to be_success
@@ -260,7 +260,7 @@ RSpec.describe Teachers::SaveWithAssignments do
     result = call_service(
       teacher: membership.user,
       school: inactive_school,
-      classroom_ids: [existing_classroom.id, added_classroom.id]
+      classroom_ids: [ existing_classroom.id, added_classroom.id ]
     )
 
     expect(result).not_to be_success
@@ -284,7 +284,7 @@ RSpec.describe Teachers::SaveWithAssignments do
       teacher: membership.user,
       attributes: { name: "" },
       school: new_school,
-      classroom_ids: [new_classroom.id]
+      classroom_ids: [ new_classroom.id ]
     )
 
     expect(result).not_to be_success

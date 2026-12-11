@@ -54,6 +54,5 @@ RSpec.describe CouponUseRequestPolicy do
 
       expect(described_class.new(create(:user, :admin), request).approve?).to eq(false)
     end
-
   end
 end

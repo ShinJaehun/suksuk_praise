@@ -38,8 +38,8 @@ RSpec.describe "Classroom student card alert state", type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to eq(
-      "pending_coupon_request_student_ids" => [student.id],
-      "unread_student_message_student_ids" => [student.id]
+      "pending_coupon_request_student_ids" => [ student.id ],
+      "unread_student_message_student_ids" => [ student.id ]
     )
   end
 

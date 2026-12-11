@@ -17,7 +17,7 @@ RSpec.describe ClassroomStudents::RosterUpdate do
       status: status,
       student_number: number
     )
-    [student, membership]
+    [ student, membership ]
   end
 
   def call_workflow(memberships:, rows:)
@@ -32,7 +32,7 @@ RSpec.describe ClassroomStudents::RosterUpdate do
     student, membership = create_student_membership(number: 1, name: "수정 전")
 
     result = call_workflow(
-      memberships: [membership],
+      memberships: [ membership ],
       rows: {
         membership.id => {
           student_number: "7",
@@ -46,7 +46,7 @@ RSpec.describe ClassroomStudents::RosterUpdate do
     expect(result).to be_success
     expect(membership.reload.student_number).to eq(7)
     expect(student.reload.attributes.values_at("name", "gender", "avatar_key")).to eq(
-      ["수정 후", "girl", "girl02"]
+      [ "수정 후", "girl", "girl02" ]
     )
   end
 
@@ -54,7 +54,7 @@ RSpec.describe ClassroomStudents::RosterUpdate do
     student, membership = create_student_membership(number: 7)
 
     result = call_workflow(
-      memberships: [membership],
+      memberships: [ membership ],
       rows: { membership.id => { student_number: "", name: student.name } }
     )
 
@@ -67,7 +67,7 @@ RSpec.describe ClassroomStudents::RosterUpdate do
     second, second_membership = create_student_membership(number: 2)
 
     result = call_workflow(
-      memberships: [first_membership, second_membership],
+      memberships: [ first_membership, second_membership ],
       rows: {
         first_membership.id => { student_number: "2", name: first.name },
         second_membership.id => { student_number: "2", name: second.name }
@@ -79,7 +79,7 @@ RSpec.describe ClassroomStudents::RosterUpdate do
       first_membership.id.to_s,
       second_membership.id.to_s
     )
-    expect([first_membership, second_membership].map { |item| item.reload.student_number }).to eq([1, 2])
+    expect([ first_membership, second_membership ].map { |item| item.reload.student_number }).to eq([ 1, 2 ])
   end
 
   it "rejects a number used by an unedited active student" do
@@ -87,7 +87,7 @@ RSpec.describe ClassroomStudents::RosterUpdate do
     _unedited_student, unedited_membership = create_student_membership(number: 2)
 
     result = call_workflow(
-      memberships: [membership],
+      memberships: [ membership ],
       rows: { membership.id => { student_number: "2", name: student.name } }
     )
 
@@ -104,7 +104,7 @@ RSpec.describe ClassroomStudents::RosterUpdate do
     second, second_membership = create_student_membership(number: 2)
 
     result = call_workflow(
-      memberships: [first_membership, second_membership],
+      memberships: [ first_membership, second_membership ],
       rows: {
         first_membership.id => { student_number: "2", name: first.name },
         second_membership.id => { student_number: "1", name: second.name }
@@ -112,21 +112,21 @@ RSpec.describe ClassroomStudents::RosterUpdate do
     )
 
     expect(result).to be_success
-    expect([first_membership, second_membership].map { |item| item.reload.student_number }).to eq([2, 1])
+    expect([ first_membership, second_membership ].map { |item| item.reload.student_number }).to eq([ 2, 1 ])
   end
 
   it "supports an active student number cycle" do
-    records = [1, 2, 3].map { |number| create_student_membership(number: number) }
+    records = [ 1, 2, 3 ].map { |number| create_student_membership(number: number) }
     memberships = records.map(&:last)
     rows = memberships.each_with_index.to_h do |membership, index|
-      next_number = [2, 3, 1][index]
-      [membership.id, { student_number: next_number.to_s, name: membership.user.name }]
+      next_number = [ 2, 3, 1 ][index]
+      [ membership.id, { student_number: next_number.to_s, name: membership.user.name } ]
     end
 
     result = call_workflow(memberships: memberships, rows: rows)
 
     expect(result).to be_success
-    expect(memberships.map { |item| item.reload.student_number }).to eq([2, 3, 1])
+    expect(memberships.map { |item| item.reload.student_number }).to eq([ 2, 3, 1 ])
   end
 
   it "rejects a membership outside the supplied editable collection" do
@@ -134,7 +134,7 @@ RSpec.describe ClassroomStudents::RosterUpdate do
     other_student, other_membership = create_student_membership(number: 2)
 
     result = call_workflow(
-      memberships: [membership],
+      memberships: [ membership ],
       rows: {
         membership.id => { name: "변경 금지" },
         other_membership.id => { name: "외부 변경 금지" }
@@ -162,7 +162,7 @@ RSpec.describe ClassroomStudents::RosterUpdate do
     end
 
     result = call_workflow(
-      memberships: [first_membership, second_membership],
+      memberships: [ first_membership, second_membership ],
       rows: {
         first_membership.id => { student_number: "2", name: "첫 변경" },
         second_membership.id => { student_number: "1", name: "둘 변경" }
@@ -170,8 +170,8 @@ RSpec.describe ClassroomStudents::RosterUpdate do
     )
 
     expect(result).not_to be_success
-    expect([first, second].map { |student| student.reload.name }).to eq(["첫 원본", "둘 원본"])
-    expect([first_membership, second_membership].map { |item| item.reload.student_number }).to eq([1, 2])
+    expect([ first, second ].map { |student| student.reload.name }).to eq([ "첫 원본", "둘 원본" ])
+    expect([ first_membership, second_membership ].map { |item| item.reload.student_number }).to eq([ 1, 2 ])
   end
 
   it "preserves a legacy mismatched avatar when gender is unchanged" do
@@ -179,7 +179,7 @@ RSpec.describe ClassroomStudents::RosterUpdate do
     student.update_column(:avatar_key, "girl01")
 
     result = call_workflow(
-      memberships: [membership],
+      memberships: [ membership ],
       rows: {
         membership.id => {
           student_number: "8",
@@ -192,7 +192,7 @@ RSpec.describe ClassroomStudents::RosterUpdate do
 
     expect(result).to be_success
     expect(student.reload.attributes.values_at("name", "gender", "avatar_key")).to eq(
-      ["수정", "boy", "girl01"]
+      [ "수정", "boy", "girl01" ]
     )
   end
 
@@ -200,7 +200,7 @@ RSpec.describe ClassroomStudents::RosterUpdate do
     student, membership = create_student_membership(number: 7, name: "기존")
 
     result = call_workflow(
-      memberships: [membership],
+      memberships: [ membership ],
       rows: {
         membership.id => {
           student_number: "8",
@@ -216,7 +216,7 @@ RSpec.describe ClassroomStudents::RosterUpdate do
       I18n.t("students.members.update_names.invalid_avatar")
     )
     expect(student.reload.attributes.values_at("name", "gender", "avatar_key")).to eq(
-      ["기존", "boy", "boy01"]
+      [ "기존", "boy", "boy01" ]
     )
   end
 
@@ -224,7 +224,7 @@ RSpec.describe ClassroomStudents::RosterUpdate do
     student, membership = create_student_membership(number: 1)
 
     result = call_workflow(
-      memberships: [membership],
+      memberships: [ membership ],
       rows: {
         membership.id => {
           name: student.name,
@@ -235,14 +235,14 @@ RSpec.describe ClassroomStudents::RosterUpdate do
     )
 
     expect(result).to be_success
-    expect(student.reload.attributes.values_at("gender", "avatar_key")).to eq(["girl", "girl03"])
+    expect(student.reload.attributes.values_at("gender", "avatar_key")).to eq([ "girl", "girl03" ])
   end
 
   it "uses the deterministic fallback after a gender change" do
     student, membership = create_student_membership(number: 1)
 
     result = call_workflow(
-      memberships: [membership],
+      memberships: [ membership ],
       rows: {
         membership.id => {
           name: student.name,
@@ -265,7 +265,7 @@ RSpec.describe ClassroomStudents::RosterUpdate do
     )
 
     result = call_workflow(
-      memberships: [membership],
+      memberships: [ membership ],
       rows: {
         membership.id => {
           student_number: "2",
@@ -287,7 +287,7 @@ RSpec.describe ClassroomStudents::RosterUpdate do
       .and_raise(ActiveRecord::RecordNotUnique)
 
     result = call_workflow(
-      memberships: [first_membership, second_membership],
+      memberships: [ first_membership, second_membership ],
       rows: {
         first_membership.id => { student_number: "2", name: first.name },
         second_membership.id => { student_number: "1", name: second.name }
@@ -300,14 +300,14 @@ RSpec.describe ClassroomStudents::RosterUpdate do
       first_membership.id.to_s,
       second_membership.id.to_s
     )
-    expect([first_membership, second_membership].map { |item| item.reload.student_number }).to eq([1, 2])
+    expect([ first_membership, second_membership ].map { |item| item.reload.student_number }).to eq([ 1, 2 ])
   end
 
   it "preserves submitted raw values and row errors after validation fails" do
     student, membership = create_student_membership(number: 1)
 
     result = call_workflow(
-      memberships: [membership],
+      memberships: [ membership ],
       rows: {
         membership.id => {
           student_number: "abc",

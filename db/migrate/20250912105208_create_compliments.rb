@@ -11,7 +11,7 @@ class CreateCompliments < ActiveRecord::Migration[7.1]
 
     add_index :compliments, :giver_id
     add_index :compliments, :receiver_id
-    add_index :compliments, [:classroom_id, :given_at]
+    add_index :compliments, [ :classroom_id, :given_at ]
 
     add_foreign_key :compliments, :users, column: :giver_id, on_delete: :nullify
     add_foreign_key :compliments, :users, column: :receiver_id, on_delete: :nullify

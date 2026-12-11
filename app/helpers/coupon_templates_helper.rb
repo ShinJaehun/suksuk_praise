@@ -1,6 +1,6 @@
 module CouponTemplatesHelper
   COUPON_THUMBNAIL_CLASS =
-    'h-12 w-12 shrink-0 rounded-xl border border-slate-200 bg-white object-cover'.freeze
+    "h-12 w-12 shrink-0 rounded-xl border border-slate-200 bg-white object-cover".freeze
 
   def coupon_thumbnail(tpl, css_class: COUPON_THUMBNAIL_CLASS)
     source = coupon_thumbnail_source(tpl)
@@ -19,7 +19,7 @@ module CouponTemplatesHelper
   end
 
   def coupon_thumbnail_placeholder(css_class: COUPON_THUMBNAIL_CLASS)
-    content_tag :div, '', class: "#{css_class} bg-slate-100"
+    content_tag :div, "", class: "#{css_class} bg-slate-100"
   end
 
   def coupon_default_image_asset?(default_image_key)

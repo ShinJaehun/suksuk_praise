@@ -177,7 +177,7 @@ RSpec.describe "Classroom student login link", type: :request do
       "attachment",
       "student-login-qr-#{classroom.id}.png"
     )
-    expect(response.body.bytes.first(4)).to eq([137, 80, 78, 71])
+    expect(response.body.bytes.first(4)).to eq([ 137, 80, 78, 71 ])
   end
 
   it "does not allow a non-managing teacher to download the QR PNG" do
@@ -257,7 +257,7 @@ RSpec.describe "Classroom student login link", type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(response.media_type).to eq("image/png")
-    expect(response.body.bytes.first(4)).to eq([137, 80, 78, 71])
+    expect(response.body.bytes.first(4)).to eq([ 137, 80, 78, 71 ])
   end
 
   it "expires the old token route and keeps the new token route available after regeneration" do

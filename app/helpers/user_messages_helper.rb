@@ -11,9 +11,9 @@ module UserMessagesHelper
     return false unless user.present? && message.parent_message_id.nil?
 
     if current_user.student?
-      current_user == user && [message.sender_id, message.recipient_id].include?(user.id)
+      current_user == user && [ message.sender_id, message.recipient_id ].include?(user.id)
     elsif current_user.teacher? || current_user.admin?
-      user.student? && [message.sender_id, message.recipient_id].include?(user.id)
+      user.student? && [ message.sender_id, message.recipient_id ].include?(user.id)
     else
       false
     end

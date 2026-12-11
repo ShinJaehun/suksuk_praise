@@ -90,8 +90,8 @@ class UserMessagePolicy < ApplicationPolicy
   def reply_to_managed_student_thread?
     return false unless record.parent_message.present?
     return false unless record.parent_message.parent_message_id.nil?
-    return false unless [record.parent_message.sender_id, record.parent_message.recipient_id].include?(record.recipient_id)
-    return false unless [record.parent_message.sender, record.parent_message.recipient].any?(&:student?)
+    return false unless [ record.parent_message.sender_id, record.parent_message.recipient_id ].include?(record.recipient_id)
+    return false unless [ record.parent_message.sender, record.parent_message.recipient ].any?(&:student?)
     return false unless record.parent_message.classroom_id == record.classroom_id
 
     true
@@ -102,8 +102,8 @@ class UserMessagePolicy < ApplicationPolicy
     return false unless record.parent_message.present?
     return false unless record.parent_message.parent_message_id.nil?
     return false unless student_has_classroom_membership?(user, record.classroom)
-    return false unless [record.parent_message.sender_id, record.parent_message.recipient_id].include?(user.id)
-    return false unless [record.parent_message.sender_id, record.parent_message.recipient_id].include?(record.recipient_id)
+    return false unless [ record.parent_message.sender_id, record.parent_message.recipient_id ].include?(user.id)
+    return false unless [ record.parent_message.sender_id, record.parent_message.recipient_id ].include?(record.recipient_id)
     return false unless record.recipient_id != user.id
     return false unless record.parent_message.classroom_id == record.classroom_id
     return false if record.recipient.teacher? && !teacher_in_classroom?(record.recipient, record.classroom)

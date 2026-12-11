@@ -137,7 +137,7 @@ RSpec.describe "UserCoupons#use", type: :request do
       expect(response.body).to include("사용요청")
       expect(response.body).not_to include("action=\"#{use_user_coupon_path(student, coupon)}\"")
       expect(response.body).to include(
-        Turbo::StreamsChannel.signed_stream_name([student, :student_coupons])
+        Turbo::StreamsChannel.signed_stream_name([ student, :student_coupons ])
       )
     end
 
@@ -148,7 +148,7 @@ RSpec.describe "UserCoupons#use", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(
-        Turbo::StreamsChannel.signed_stream_name([student, :managed_coupons, classroom, teacher])
+        Turbo::StreamsChannel.signed_stream_name([ student, :managed_coupons, classroom, teacher ])
       )
     end
 

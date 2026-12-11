@@ -126,7 +126,7 @@ RSpec.describe SchoolStructure::IntegrityAudit do
     second_school = create(:school)
     teacher = create(:user, :teacher)
     create(:school_membership, user: teacher, school: first_school)
-    [first_school, second_school].each do |school|
+    [ first_school, second_school ].each do |school|
       insert_classroom_membership!(
         user: teacher,
         classroom: create(:classroom, school: school),
@@ -139,7 +139,7 @@ RSpec.describe SchoolStructure::IntegrityAudit do
     expect(result.count_for(:teacher_assigned_across_multiple_schools)).to eq(1)
     expect(result.samples_for(:teacher_assigned_across_multiple_schools)).to include(
       'user_id' => teacher.id,
-      'classroom_school_ids' => [first_school.id, second_school.id].sort
+      'classroom_school_ids' => [ first_school.id, second_school.id ].sort
     )
   end
 
