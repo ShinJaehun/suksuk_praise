@@ -1,6 +1,6 @@
 class UserCouponsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_user, only: [:index, :use]
+  before_action :set_user, only: [ :index, :use ]
   before_action :set_classroom_and_student, only: :create
 
   def create
@@ -202,5 +202,4 @@ class UserCouponsController < ApplicationController
       .includes(:coupon_template)
       .order(issued_at: :desc)
   end
-
 end

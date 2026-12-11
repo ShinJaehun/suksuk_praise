@@ -104,13 +104,13 @@ RSpec.describe Dashboard::ClassroomAnalytics, type: :service do
 
     result = described_class.call(classroom: classroom, time_range: range, metric: "compliments")
 
-    expect(result.student_rows.map { |row| row[:student] }).to eq([first, second, zero])
+    expect(result.student_rows.map { |row| row[:student] }).to eq([ first, second, zero ])
     expect(result.student_rows.map { |row| row.slice(:compliments_count, :issued_count, :used_count) }).to eq([
       { compliments_count: 2, issued_count: 2, used_count: 1 },
       { compliments_count: 1, issued_count: 0, used_count: 0 },
       { compliments_count: 0, issued_count: 0, used_count: 0 }
     ])
-    expect(result.student_rows.map { |row| row[:bar_percent] }).to eq([100, 50, 0])
+    expect(result.student_rows.map { |row| row[:bar_percent] }).to eq([ 100, 50, 0 ])
     expect(result.summary).to eq(
       compliments_count: 3,
       issued_count: 2,
@@ -139,8 +139,8 @@ RSpec.describe Dashboard::ClassroomAnalytics, type: :service do
 
     result = described_class.call(classroom: classroom, time_range: range, metric: "issued")
 
-    expect(result.student_rows.map { |row| row[:selected_metric_count] }).to eq([2, 1])
-    expect(result.student_rows.map { |row| row[:bar_percent] }).to eq([100, 50])
+    expect(result.student_rows.map { |row| row[:selected_metric_count] }).to eq([ 2, 1 ])
+    expect(result.student_rows.map { |row| row[:bar_percent] }).to eq([ 100, 50 ])
   end
 
   it "returns zero percentages when every selected value is zero" do
@@ -149,7 +149,7 @@ RSpec.describe Dashboard::ClassroomAnalytics, type: :service do
 
     result = described_class.call(classroom: classroom, time_range: range, metric: "used")
 
-    expect(result.student_rows.map { |row| row[:selected_metric_count] }).to eq([0, 0])
-    expect(result.student_rows.map { |row| row[:bar_percent] }).to eq([0, 0])
+    expect(result.student_rows.map { |row| row[:selected_metric_count] }).to eq([ 0, 0 ])
+    expect(result.student_rows.map { |row| row[:bar_percent] }).to eq([ 0, 0 ])
   end
 end

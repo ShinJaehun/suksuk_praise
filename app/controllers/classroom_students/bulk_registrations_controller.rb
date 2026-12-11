@@ -95,7 +95,7 @@ class ClassroomStudents::BulkRegistrationsController < ApplicationController
   end
 
   def bulk_remaining_capacity
-    [Classroom::MAX_ACTIVE_STUDENTS - @classroom.active_student_memberships_count, 0].max
+    [ Classroom::MAX_ACTIVE_STUDENTS - @classroom.active_student_memberships_count, 0 ].max
   end
 
   def load_members_student_management!

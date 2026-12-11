@@ -52,6 +52,6 @@ class UserPasswordAttemptLimiter
   attr_reader :email, :remote_ip, :cache
 
   def digest
-    @digest ||= Digest::SHA256.hexdigest([email, remote_ip].join("\0"))
+    @digest ||= Digest::SHA256.hexdigest([ email, remote_ip ].join("\0"))
   end
 end

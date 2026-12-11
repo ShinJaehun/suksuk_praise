@@ -19,7 +19,7 @@ module NavigationHelper
         navigation_item("navigation.teacher_management", school_teachers_path(school))
       ]
     elsif user.teacher?
-      [navigation_item("navigation.dashboard", dashboard_path)]
+      [ navigation_item("navigation.dashboard", dashboard_path) ]
     elsif user.student?
       [
         navigation_item("navigation.dashboard", dashboard_path),

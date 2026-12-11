@@ -7,7 +7,7 @@ class CreateClassroomMemberships < ActiveRecord::Migration[7.1]
 
       t.timestamps
     end
-    add_index :classroom_memberships, [:classroom_id, :user_id], unique: true
+    add_index :classroom_memberships, [ :classroom_id, :user_id ], unique: true
 
     add_check_constraint :classroom_memberships,
                       "role IN ('teacher','student')",

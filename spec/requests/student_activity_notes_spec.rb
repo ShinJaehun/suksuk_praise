@@ -30,7 +30,7 @@ RSpec.describe "Student activity notes", type: :request do
   it "renders matching new forms for persisted supported sources" do
     sign_in teacher
 
-    [compliment, coupon_event].each do |source|
+    [ compliment, coupon_event ].each do |source|
       get new_student_activity_note_path(source_type: source.class.name, source_id: source.id)
 
       document = Nokogiri::HTML(response.body)
@@ -81,7 +81,7 @@ RSpec.describe "Student activity notes", type: :request do
   it "creates compliment and coupon event notes from source context" do
     sign_in teacher
 
-    [compliment, coupon_event].each do |source|
+    [ compliment, coupon_event ].each do |source|
       expect {
         post student_activity_notes_path(source_type: source.class.name, source_id: source.id),
           params: {
@@ -184,7 +184,7 @@ RSpec.describe "Student activity notes", type: :request do
     note = create(:student_activity_note, source: compliment, author: teacher)
     outsider = create(:user, :teacher)
 
-    [outsider, student].each do |actor|
+    [ outsider, student ].each do |actor|
       sign_in actor
       patch student_activity_note_path(note), params: { student_activity_note: { body: "차단" } }
       expect(response).to redirect_to(root_path)
@@ -218,7 +218,7 @@ RSpec.describe "Student activity notes", type: :request do
     get new_student_activity_note_path(source_type: "Compliment", source_id: compliment.id)
     expect(response).to have_http_status(:not_found)
 
-    [outside_teacher, student].each do |actor|
+    [ outside_teacher, student ].each do |actor|
       sign_in actor
       post student_activity_notes_path(source_type: "Compliment", source_id: compliment.id),
         params: { student_activity_note: { body: "차단" } }

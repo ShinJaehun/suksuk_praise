@@ -95,7 +95,7 @@ RSpec.describe Classroom, type: :model do
   end
 
   it "allows grades 1 and 6" do
-    [1, 6].each do |grade|
+    [ 1, 6 ].each do |grade|
       classroom = build(:classroom, grade: grade)
 
       expect(classroom).to be_valid
@@ -110,7 +110,7 @@ RSpec.describe Classroom, type: :model do
   end
 
   it "rejects grades outside the elementary range" do
-    [0, 7].each do |grade|
+    [ 0, 7 ].each do |grade|
       classroom = build(:classroom, grade: grade)
 
       expect(classroom).not_to be_valid

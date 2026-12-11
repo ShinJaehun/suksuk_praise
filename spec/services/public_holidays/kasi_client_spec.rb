@@ -37,7 +37,7 @@ RSpec.describe PublicHolidays::KasiClient do
   end
 
   it "handles a response containing one item" do
-    xml = xml_response(items: [{ date: "20260101", name: "1월1일" }])
+    xml = xml_response(items: [ { date: "20260101", name: "1월1일" } ])
     client = described_class.new(api_key: "secret", http_get: ->(_uri) { Response.new("200", xml) })
 
     expect(client.fetch_year(2026).size).to eq(1)
@@ -46,7 +46,7 @@ RSpec.describe PublicHolidays::KasiClient do
   it "loads all pages and removes duplicate results" do
     requested_pages = []
     first_xml = xml_response(
-      items: [{ date: "20260101", name: "1월1일" }],
+      items: [ { date: "20260101", name: "1월1일" } ],
       total_count: 101
     )
     second_xml = xml_response(items: [
@@ -94,7 +94,7 @@ RSpec.describe PublicHolidays::KasiClient do
       api_key: "secret",
       http_get: ->(_uri) { Response.new("200", "<response>") }
     )
-    invalid_date_xml = xml_response(items: [{ date: "20260230", name: "휴일" }])
+    invalid_date_xml = xml_response(items: [ { date: "20260230", name: "휴일" } ])
     invalid_date = described_class.new(
       api_key: "secret",
       http_get: ->(_uri) { Response.new("200", invalid_date_xml) }

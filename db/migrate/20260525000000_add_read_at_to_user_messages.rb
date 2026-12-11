@@ -1,11 +1,11 @@
 class AddReadAtToUserMessages < ActiveRecord::Migration[7.1]
   def up
     add_column :user_messages, :read_at, :datetime
-    add_index :user_messages, [:classroom_id, :sender_id, :read_at],
+    add_index :user_messages, [ :classroom_id, :sender_id, :read_at ],
       name: "idx_user_messages_classroom_sender_read_at"
 
     now = Time.current
-    execute sanitize_sql_array(["UPDATE user_messages SET read_at = ? WHERE read_at IS NULL", now])
+    execute sanitize_sql_array([ "UPDATE user_messages SET read_at = ? WHERE read_at IS NULL", now ])
   end
 
   def down

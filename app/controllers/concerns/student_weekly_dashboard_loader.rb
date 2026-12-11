@@ -65,7 +65,7 @@ module StudentWeeklyDashboardLoader
 
   def prepare_student_dashboard_graph!(compliment_counts_by_date)
     weekly_praise_max = compliment_counts_by_date.values.max.to_i
-    raw_tick_step = [weekly_praise_max.fdiv(4), 1].max
+    raw_tick_step = [ weekly_praise_max.fdiv(4), 1 ].max
     magnitude = 10**Math.log10(raw_tick_step).floor
     normalized_tick_step = raw_tick_step.fdiv(magnitude)
     nice_multiplier =
@@ -94,6 +94,6 @@ module StudentWeeklyDashboardLoader
       midpoint_x = (start_point[:x] + end_point[:x]) / 2
       "C #{midpoint_x} #{start_point[:y]}, #{midpoint_x} #{end_point[:y]}, #{end_point[:x]} #{end_point[:y]}"
     end
-    @weekly_praise_path = ["M #{first_point[:x]} #{first_point[:y]}", *curve_segments].join(" ")
+    @weekly_praise_path = [ "M #{first_point[:x]} #{first_point[:y]}", *curve_segments ].join(" ")
   end
 end

@@ -71,6 +71,6 @@ RSpec.describe ComplimentPreset, type: :model do
     first = create(:compliment_preset, user: user, title: "첫째", position: 1)
     second = create(:compliment_preset, user: user, title: "둘째", position: 2)
 
-    expect(user.compliment_presets.ordered).to eq([first, second, third])
+    expect(user.compliment_presets.ordered).to eq([ first, second, third ])
   end
 end

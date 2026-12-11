@@ -1,6 +1,6 @@
 FactoryBot.define do
   factory :user_coupon do
-    association :user, factory: [:user, :student]
+    association :user, factory: [ :user, :student ]
     association :classroom
     association :coupon_template
 

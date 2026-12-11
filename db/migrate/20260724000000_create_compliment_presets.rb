@@ -9,7 +9,7 @@ class CreateComplimentPresets < ActiveRecord::Migration[7.1]
       t.timestamps
     end
 
-    add_index :compliment_presets, [:user_id, :active, :position, :id],
+    add_index :compliment_presets, [ :user_id, :active, :position, :id ],
       name: "idx_compliment_presets_user_active_position"
     add_index :compliment_presets, "user_id, lower(title)",
       unique: true,

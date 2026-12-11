@@ -14,7 +14,7 @@ class Users::SessionsController < Devise::SessionsController
       super do |resource|
         if resource.student?
           sign_out(resource_name)
-          redirect_to new_student_session_path, alert: '학생은 교실별 PIN 로그인으로 접속해 주세요.'
+          redirect_to new_student_session_path, alert: "학생은 교실별 PIN 로그인으로 접속해 주세요."
           return
         end
 
@@ -32,10 +32,10 @@ class Users::SessionsController < Devise::SessionsController
   private
 
   def render_throttled
-    request.env.fetch('warden').lock!
+    request.env.fetch("warden").lock!
     self.resource = resource_class.new(sign_in_params)
     clean_up_passwords(resource)
-    flash.now[:alert] = t('users.sessions.throttled')
+    flash.now[:alert] = t("users.sessions.throttled")
     render :new, status: :too_many_requests
   end
 end

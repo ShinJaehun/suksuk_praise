@@ -14,12 +14,12 @@ RSpec.describe PublicHolidays::SyncYear do
   end
 
   it "stores the requested year's KASI holidays" do
-    count = described_class.call(year: 2026, client: fake_client([first_holiday, second_holiday]))
+    count = described_class.call(year: 2026, client: fake_client([ first_holiday, second_holiday ]))
 
     expect(count).to eq(2)
     expect(PublicHoliday.where(source: source).pluck(:date, :name)).to contain_exactly(
-      [first_holiday[:date], first_holiday[:name]],
-      [second_holiday[:date], second_holiday[:name]]
+      [ first_holiday[:date], first_holiday[:name] ],
+      [ second_holiday[:date], second_holiday[:name] ]
     )
   end
 
@@ -27,10 +27,10 @@ RSpec.describe PublicHolidays::SyncYear do
     create(:public_holiday, **first_holiday)
     create(:public_holiday, **second_holiday)
 
-    described_class.call(year: 2026, client: fake_client([first_holiday, first_holiday]))
+    described_class.call(year: 2026, client: fake_client([ first_holiday, first_holiday ]))
 
     expect(PublicHoliday.where(source: source).pluck(:date, :name)).to eq([
-      [first_holiday[:date], first_holiday[:name]]
+      [ first_holiday[:date], first_holiday[:name] ]
     ])
   end
 
@@ -38,7 +38,7 @@ RSpec.describe PublicHolidays::SyncYear do
     manual = create(:public_holiday, date: Date.new(2026, 5, 5), source: "manual")
     other_year = create(:public_holiday, date: Date.new(2027, 1, 1), source: source)
 
-    described_class.call(year: 2026, client: fake_client([first_holiday]))
+    described_class.call(year: 2026, client: fake_client([ first_holiday ]))
 
     expect(manual.reload).to be_persisted
     expect(other_year.reload).to be_persisted
@@ -65,14 +65,14 @@ RSpec.describe PublicHolidays::SyncYear do
     invalid = { date: Date.new(2026, 2, 1), name: nil, source: source }
 
     expect do
-      described_class.call(year: 2026, client: fake_client([invalid]))
+      described_class.call(year: 2026, client: fake_client([ invalid ]))
     end.to raise_error(ActiveRecord::RecordInvalid)
 
     expect(existing.reload).to be_persisted
   end
 
   it "uses the injected client for the requested year" do
-    client = fake_client([first_holiday])
+    client = fake_client([ first_holiday ])
 
     described_class.call(year: 2026, client: client)
 
@@ -81,7 +81,7 @@ RSpec.describe PublicHolidays::SyncYear do
 
   it "rejects a year that is not a four-digit integer" do
     expect do
-      described_class.call(year: "invalid", client: fake_client([first_holiday]))
+      described_class.call(year: "invalid", client: fake_client([ first_holiday ]))
     end.to raise_error(described_class::InvalidYearError)
   end
 end

@@ -172,7 +172,7 @@ RSpec.describe 'User messages', type: :request do
     it 'rejects teacher and admin root messages to an inactive student' do
       classroom.classroom_memberships.find_by!(user: student).inactive!
 
-      [teacher, admin].each do |sender|
+      [ teacher, admin ].each do |sender|
         sign_in sender
 
         expect do
@@ -416,7 +416,7 @@ RSpec.describe 'User messages', type: :request do
 
       expect(response.media_type).to eq('text/vnd.turbo-stream.html')
       message = UserMessage.find_by!(sender: student, parent_message_id: nil)
-      expect([teacher, other_teacher]).to include(message.recipient)
+      expect([ teacher, other_teacher ]).to include(message.recipient)
       expect(message.body).to eq('먼저 질문해도 될까요?')
       expect(message.read_at).to be_nil
       expect(response.body.scan('먼저 질문해도 될까요?').size).to eq(1)
@@ -461,7 +461,7 @@ RSpec.describe 'User messages', type: :request do
       end.to change(UserMessage, :count).by(1)
 
       message = UserMessage.find_by!(sender: student)
-      expect([teacher, other_teacher]).to include(message.recipient)
+      expect([ teacher, other_teacher ]).to include(message.recipient)
       expect(message.recipient).not_to eq(outside_teacher)
     end
 
@@ -490,7 +490,7 @@ RSpec.describe 'User messages', type: :request do
       }
 
       root_message = UserMessage.find_by!(sender: student, parent_message_id: nil)
-      non_recipient_teacher = ([teacher, other_teacher] - [root_message.recipient]).first
+      non_recipient_teacher = ([ teacher, other_teacher ] - [ root_message.recipient ]).first
       sign_out student
       sign_in non_recipient_teacher
 
@@ -509,7 +509,7 @@ RSpec.describe 'User messages', type: :request do
       }
 
       root_message = UserMessage.find_by!(sender: student, parent_message_id: nil)
-      non_recipient_teacher = ([teacher, other_teacher] - [root_message.recipient]).first
+      non_recipient_teacher = ([ teacher, other_teacher ] - [ root_message.recipient ]).first
       sign_out student
       sign_in non_recipient_teacher
 
@@ -685,7 +685,7 @@ RSpec.describe 'User messages', type: :request do
       expect(document.css('[data-controller="message-reply-toggle"]').count).to eq(2)
       expect(toggle_buttons.count).to eq(2)
 
-      [teacher_root, admin_root].each do |root|
+      [ teacher_root, admin_root ].each do |root|
         reply_form_id = dom_id(root, :reply_form)
         button = document.at_css(%(button[aria-controls="#{reply_form_id}"]))
         reply_form = document.at_css(%(##{reply_form_id}))
@@ -821,8 +821,8 @@ RSpec.describe 'User messages', type: :request do
       }
 
       replies = UserMessage.where(sender: student).order(:created_at)
-      expect(replies.pluck(:recipient_id)).to eq([teacher.id, admin.id])
-      expect(replies.pluck(:parent_message_id)).to eq([teacher_root.id, admin_root.id])
+      expect(replies.pluck(:recipient_id)).to eq([ teacher.id, admin.id ])
+      expect(replies.pluck(:parent_message_id)).to eq([ teacher_root.id, admin_root.id ])
     end
 
     it "rejects a student from replying to another student's root thread" do

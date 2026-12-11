@@ -31,7 +31,7 @@ RSpec.describe ClassroomStudents::BulkRegistration do
     result = call_workflow
 
     expect(result).to be_success
-    expect(result.students.map(&:name)).to eq(["첫 학생", "둘 학생"])
+    expect(result.students.map(&:name)).to eq([ "첫 학생", "둘 학생" ])
     expect(classroom.classroom_memberships.student.pluck(:student_number)).to contain_exactly(1, 2)
     expect(result.students).to all(satisfy { |student| student.authenticate_student_pin("2468") })
   end
@@ -62,7 +62,7 @@ RSpec.describe ClassroomStudents::BulkRegistration do
     expect(result.row_errors["first"]).to include(
       I18n.t("students.bulk_create.errors.student_number_taken", number: "1")
     )
-    expect(User.student.where(name: ["첫 학생", "둘 학생"])).to be_empty
+    expect(User.student.where(name: [ "첫 학생", "둘 학생" ])).to be_empty
   end
 
   it "rejects a roster that would exceed the active student limit" do
@@ -77,7 +77,7 @@ RSpec.describe ClassroomStudents::BulkRegistration do
     expect(result.error).to eq(
       I18n.t("students.bulk_create.errors.too_many", count: Classroom::MAX_ACTIVE_STUDENTS)
     )
-    expect(User.student.where(name: ["첫 학생", "둘 학생"])).to be_empty
+    expect(User.student.where(name: [ "첫 학생", "둘 학생" ])).to be_empty
   end
 
   it "rolls back every row when a later user save fails" do
@@ -96,7 +96,7 @@ RSpec.describe ClassroomStudents::BulkRegistration do
     result = call_workflow
 
     expect(result).not_to be_success
-    expect(User.student.where(name: ["첫 학생", "둘 학생"])).to be_empty
+    expect(User.student.where(name: [ "첫 학생", "둘 학생" ])).to be_empty
     expect(classroom.classroom_memberships.student).to be_empty
   end
 
@@ -109,7 +109,7 @@ RSpec.describe ClassroomStudents::BulkRegistration do
     expect(result.row_errors["first"]).to include(
       I18n.t("students.bulk_create.errors.invalid_avatar")
     )
-    expect(User.student.where(name: ["첫 학생", "둘 학생"])).to be_empty
+    expect(User.student.where(name: [ "첫 학생", "둘 학생" ])).to be_empty
   end
 
   it "returns a failure result when the database reports a unique conflict" do
@@ -122,7 +122,7 @@ RSpec.describe ClassroomStudents::BulkRegistration do
     expect(result.error).to eq(
       I18n.t("students.bulk_create.errors.student_number_taken", number: "1")
     )
-    expect(User.student.where(name: ["첫 학생", "둘 학생"])).to be_empty
+    expect(User.student.where(name: [ "첫 학생", "둘 학생" ])).to be_empty
   end
 
   it "preserves normalized rows and row errors in a failed result" do

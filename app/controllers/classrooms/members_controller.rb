@@ -193,5 +193,4 @@ class Classrooms::MembersController < ApplicationController
 
     classroom_members_path(@classroom)
   end
-
 end

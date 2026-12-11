@@ -39,7 +39,7 @@ RSpec.describe CouponDraw::Issue, type: :service do
 
       %w[daily weekly monthly].each do |period|
         classroom.update!("#{period}_compliment_king_enabled" => false)
-        counts_before = [UserCoupon.count, CouponEvent.count]
+        counts_before = [ UserCoupon.count, CouponEvent.count ]
 
         expect do
           described_class.call(
@@ -50,7 +50,7 @@ RSpec.describe CouponDraw::Issue, type: :service do
             target_user_id: student.id
           )
         end.to raise_error(CouponDraw::Issue::DisabledComplimentKingPeriodError)
-        expect([UserCoupon.count, CouponEvent.count]).to eq(counts_before)
+        expect([ UserCoupon.count, CouponEvent.count ]).to eq(counts_before)
       end
     end
 

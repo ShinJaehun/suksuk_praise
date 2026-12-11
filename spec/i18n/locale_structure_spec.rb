@@ -7,7 +7,7 @@ RSpec.describe 'locale structure' do
 
   def leaf_paths(value, prefix = [], paths = [])
     if value.is_a?(Hash)
-      value.each { |key, child| leaf_paths(child, prefix + [key.to_s], paths) }
+      value.each { |key, child| leaf_paths(child, prefix + [ key.to_s ], paths) }
     else
       paths << prefix.join('.')
     end
@@ -23,7 +23,7 @@ RSpec.describe 'locale structure' do
 
   it 'keeps ko as the only root key in every Korean locale file' do
     korean_locale_files.each do |file|
-      expect(YAML.safe_load_file(file, aliases: true).keys).to eq(['ko'])
+      expect(YAML.safe_load_file(file, aliases: true).keys).to eq([ 'ko' ])
     end
   end
 

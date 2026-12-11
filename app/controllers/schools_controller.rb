@@ -59,7 +59,7 @@ class SchoolsController < ApplicationController
 
   def prepare_public_holiday_sync_years
     current_year = Time.zone.today.year
-    @public_holiday_sync_years = [current_year - 1, current_year, current_year + 1]
+    @public_holiday_sync_years = [ current_year - 1, current_year, current_year + 1 ]
     date_range = Date.new(@public_holiday_sync_years.min, 1, 1)..Date.new(@public_holiday_sync_years.max, 12, 31)
     @public_holiday_synced_years = PublicHoliday
       .where(source: PublicHolidays::SyncYear::SOURCE, date: date_range)

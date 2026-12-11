@@ -155,6 +155,5 @@ RSpec.describe UserMessagePolicy do
 
       expect(described_class.new(teacher, message).show?).to eq(true)
     end
-
   end
 end

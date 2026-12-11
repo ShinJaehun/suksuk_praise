@@ -45,7 +45,7 @@ module SchoolsHelper
   end
 
   def school_calendar_day_classes(date:, calendar_month:, today:, closures:, public_holidays:)
-    classes = ["school-closure-calendar__day"]
+    classes = [ "school-closure-calendar__day" ]
     classes << "school-closure-calendar__day--saturday" if date.saturday?
     classes << "school-closure-calendar__day--sunday" if date.sunday?
     classes << "school-closure-calendar__day--muted" unless date.month == calendar_month.month
@@ -68,14 +68,14 @@ module SchoolsHelper
   end
 
   def school_calendar_weekday_classes(index)
-    classes = ["school-closure-calendar__weekday"]
+    classes = [ "school-closure-calendar__weekday" ]
     classes << "school-closure-calendar__weekday--sunday" if index.zero?
     classes << "school-closure-calendar__weekday--saturday" if index == 6
     classes.join(" ")
   end
 
   def school_calendar_aria_label(date:, closures:, public_holidays:, today:)
-    labels = [I18n.l(date, format: :long)]
+    labels = [ I18n.l(date, format: :long) ]
     labels << I18n.t("schools.calendar.today") if date == today
     labels << I18n.t("schools.calendar.public_holiday_names", names: public_holidays.map(&:name).join(", ")) if public_holidays.any?
     labels << I18n.t("schools.calendar.school_closure_names", names: closures.map(&:name).join(", ")) if closures.any?

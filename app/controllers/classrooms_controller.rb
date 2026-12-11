@@ -3,7 +3,7 @@ require "set"
 
 class ClassroomsController < ApplicationController
   before_action :authenticate_user!
-  before_action :redirect_students_to_mypage!, only: [:index, :show]
+  before_action :redirect_students_to_mypage!, only: [ :index, :show ]
   before_action :set_classroom, only: [
     :show, :destroy
   ]
@@ -202,5 +202,4 @@ class ClassroomsController < ApplicationController
 
     "classrooms.index.teacher_title"
   end
-
 end

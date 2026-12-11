@@ -140,7 +140,7 @@ RSpec.describe 'School settings', type: :request do
   end
 
   it 'blocks managers, members, and guests' do
-    [manager, member].each do |actor|
+    [ manager, member ].each do |actor|
       sign_in actor
       get edit_school_path(school)
       expect(response).to redirect_to(root_path)

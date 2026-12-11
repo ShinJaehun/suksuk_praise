@@ -3,7 +3,7 @@ class UsersController < ApplicationController
   include ActionView::RecordIdentifier
 
   before_action :authenticate_user!
-  before_action :set_user, only: [:show]
+  before_action :set_user, only: [ :show ]
 
   def show
     authorize @user, :show?

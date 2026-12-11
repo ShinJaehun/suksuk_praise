@@ -230,7 +230,7 @@ RSpec.describe 'Admin teachers', type: :request do
   it 'assigns any teacher avatar_key when gender is blank or invalid' do
     sign_in admin
 
-    ['', 'unknown'].each_with_index do |gender, index|
+    [ '', 'unknown' ].each_with_index do |gender, index|
       post admin_teachers_path, params: {
         user: {
           name: "기본 아바타 교사 #{index}",
@@ -327,7 +327,7 @@ RSpec.describe 'Admin teachers', type: :request do
     regular_teacher = create(:user, :teacher)
     student = create(:user, :student)
 
-    [manager, regular_teacher, student].each do |user|
+    [ manager, regular_teacher, student ].each do |user|
       sign_in user
       get admin_teachers_path
       expect(response).to redirect_to(root_path)
@@ -339,7 +339,7 @@ RSpec.describe 'Admin teachers', type: :request do
     regular_teacher = create(:user, :teacher)
     student = create(:user, :student)
 
-    [manager, regular_teacher, student].each do |user|
+    [ manager, regular_teacher, student ].each do |user|
       sign_in user
 
       get new_admin_teacher_path
@@ -480,7 +480,7 @@ RSpec.describe 'Admin teachers', type: :request do
           password: 'password123'
         },
         school_id: inactive_school.id,
-        classroom_ids: ['']
+        classroom_ids: [ '' ]
       }
     end.not_to change(User.teacher, :count)
   end
@@ -493,7 +493,7 @@ RSpec.describe 'Admin teachers', type: :request do
     get edit_admin_teacher_path(teacher)
     expect(response.body).to include(inactive_school.name)
 
-    patch admin_teacher_path(teacher), params: { school_id: '', classroom_ids: [''] }
+    patch admin_teacher_path(teacher), params: { school_id: '', classroom_ids: [ '' ] }
     expect(response).to redirect_to(edit_admin_teacher_path(teacher))
     expect { membership.reload }.to raise_error(ActiveRecord::RecordNotFound)
     expect(inactive_school.reload).to be_inactive

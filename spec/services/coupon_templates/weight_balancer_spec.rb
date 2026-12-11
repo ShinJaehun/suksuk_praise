@@ -30,11 +30,11 @@ RSpec.describe CouponTemplates::WeightBalancer, type: :service do
 
       described_class.normalize!(teacher)
 
-      weights = [first.reload.weight, second.reload.weight, third.reload.weight]
+      weights = [ first.reload.weight, second.reload.weight, third.reload.weight ]
 
       expect(weights.sum).to eq(100)
       expect(weights.all? { |weight| (weight % 10).zero? }).to eq(true)
-      expect(weights.sort).to eq([30, 30, 40])
+      expect(weights.sort).to eq([ 30, 30, 40 ])
       expect(weights.max - weights.min).to eq(10)
     end
 
@@ -45,7 +45,7 @@ RSpec.describe CouponTemplates::WeightBalancer, type: :service do
 
       described_class.normalize!(teacher)
 
-      expect([first.reload.weight, second.reload.weight]).to eq([20, 80])
+      expect([ first.reload.weight, second.reload.weight ]).to eq([ 20, 80 ])
     end
 
     it "does not change another teacher's personal templates" do
@@ -81,11 +81,11 @@ RSpec.describe CouponTemplates::WeightBalancer, type: :service do
 
       described_class.normalize_library!
 
-      weights = [first.reload.weight, second.reload.weight, third.reload.weight]
+      weights = [ first.reload.weight, second.reload.weight, third.reload.weight ]
 
       expect(weights.sum).to eq(100)
       expect(weights.all? { |weight| (weight % 10).zero? }).to eq(true)
-      expect(weights.sort).to eq([30, 30, 40])
+      expect(weights.sort).to eq([ 30, 30, 40 ])
     end
   end
 end

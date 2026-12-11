@@ -5,7 +5,7 @@ class FixUserCouponsUniqueIndex < ActiveRecord::Migration[7.1]
 
     # 2) daily + issued(=status=0) 에만 기간 유니크
     add_index :user_coupons,
-      [:user_id, :classroom_id, :period_start_on],
+      [ :user_id, :classroom_id, :period_start_on ],
       unique: true,
       where: "issuance_basis = 'daily' AND status = 0",
       name: "idx_user_coupons_daily_period_uniqueness"

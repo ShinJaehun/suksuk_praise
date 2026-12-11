@@ -8,8 +8,8 @@ class ComplimentEventsController < ApplicationController
     @accessible_classrooms = Classroom.accessible_for_compliments(current_user).order(:name)
     @accessible_classroom_ids = @accessible_classrooms.reorder(nil).pluck(:id)
     @auto_selected_single_classroom = auto_select_single_classroom?
-    @classroom_options = [[t("reports.defaults.all_classrooms"), ""]] +
-                         @accessible_classrooms.map { |classroom| [classroom.name, classroom.id] }
+    @classroom_options = [ [ t("reports.defaults.all_classrooms"), "" ] ] +
+                         @accessible_classrooms.map { |classroom| [ classroom.name, classroom.id ] }
     @selected_classroom = selected_accessible_classroom
     @show_classroom_select = !@auto_selected_single_classroom
     @invalid_classroom_filter = !@auto_selected_single_classroom && params[:classroom_id].present? && @selected_classroom.blank?
@@ -21,22 +21,22 @@ class ComplimentEventsController < ApplicationController
     @end_date = params[:end_date].to_s
     @kind = params[:kind].presence_in(%w[all general custom]) || "all"
     @kind_options = [
-      [t("compliment_events.index.filters.all_kinds"), "all"],
-      [t("compliment_events.index.filters.general"), "general"],
-      [t("compliment_events.index.filters.custom"), "custom"]
+      [ t("compliment_events.index.filters.all_kinds"), "all" ],
+      [ t("compliment_events.index.filters.general"), "general" ],
+      [ t("compliment_events.index.filters.custom"), "custom" ]
     ]
     @sort = selected_sort
     @sort_options = [
-      [t("reports.sort.given_at_desc"), "given_at_desc"],
-      [t("reports.sort.given_at_asc"), "given_at_asc"]
+      [ t("reports.sort.given_at_desc"), "given_at_desc" ],
+      [ t("reports.sort.given_at_asc"), "given_at_asc" ]
     ]
 
     base = policy_scope(Compliment).includes(:classroom, :giver, :receiver, student_activity_notes: :author)
     base = base.none if @invalid_classroom_filter
     base = base.where(classroom_id: @selected_classroom.id) if @selected_classroom
     base = apply_student_filter(base)
-    base = base.where(reason: [nil, ""]) if @kind == "general"
-    base = base.where.not(reason: [nil, ""]) if @kind == "custom"
+    base = base.where(reason: [ nil, "" ]) if @kind == "general"
+    base = base.where.not(reason: [ nil, "" ]) if @kind == "custom"
     base = apply_period_filter(base)
 
     @summary_total = base.count
@@ -88,13 +88,13 @@ class ComplimentEventsController < ApplicationController
                                      .to_a
     active_memberships, inactive_memberships = memberships.partition(&:active?)
 
-    [[t("compliment_events.index.filters.all_students"), ""]] +
-      (active_memberships + inactive_memberships).map { |membership| [membership.user.name, membership.id] }
+    [ [ t("compliment_events.index.filters.all_students"), "" ] ] +
+      (active_memberships + inactive_memberships).map { |membership| [ membership.user.name, membership.id ] }
   end
 
   def period_options
     %w[all_time last_30_days last_7_days this_month this_week today custom].map do |period|
-      [t("reports.periods.#{period}"), period]
+      [ t("reports.periods.#{period}"), period ]
     end
   end
 

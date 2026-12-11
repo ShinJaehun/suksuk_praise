@@ -18,7 +18,7 @@ class StudentSessionsController < ApplicationController
     student = find_student_for_pin_login
     attempt_limiter = student_pin_attempt_limiter(student)
     if attempt_limiter&.blocked?
-      flash.now[:alert] = t('student_sessions.throttled')
+      flash.now[:alert] = t("student_sessions.throttled")
       return render :new, status: :unprocessable_content
     end
 
@@ -32,10 +32,10 @@ class StudentSessionsController < ApplicationController
       sign_in(:user, student)
       session[:student_login_classroom_id] = classroom_id
       session[:student_last_seen_at] = Time.current.to_i
-      redirect_to student_landing_path(student), notice: t('student_sessions.signed_in')
+      redirect_to student_landing_path(student), notice: t("student_sessions.signed_in")
     else
       throttled = attempt_limiter&.record_failure
-      flash.now[:alert] = throttled ? t('student_sessions.throttled') : t('student_sessions.invalid')
+      flash.now[:alert] = throttled ? t("student_sessions.throttled") : t("student_sessions.invalid")
       render :new, status: :unprocessable_content
     end
   end
@@ -44,7 +44,7 @@ class StudentSessionsController < ApplicationController
     classroom_id = session.delete(:student_login_classroom_id)
     session.delete(:student_last_seen_at)
     sign_out(:user) if current_user&.student?
-    redirect_to student_logout_redirect_path(classroom_id), notice: '사용을 끝냈습니다.'
+    redirect_to student_logout_redirect_path(classroom_id), notice: "사용을 끝냈습니다."
   end
 
   private
@@ -86,7 +86,7 @@ class StudentSessionsController < ApplicationController
 
     student = User.find_by(id: params[:student_id])
     return nil unless student&.student?
-    return nil unless @classroom.classroom_memberships.exists?(user_id: student.id, role: 'student', status: 'active')
+    return nil unless @classroom.classroom_memberships.exists?(user_id: student.id, role: "student", status: "active")
 
     student
   end

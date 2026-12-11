@@ -28,7 +28,7 @@ RSpec.describe ClassroomMembership, type: :model do
     end
 
     it "rejects zero, negative, decimal, and non-numeric numbers" do
-      [0, -1, 1.5, "number"].each do |value|
+      [ 0, -1, 1.5, "number" ].each do |value|
         membership = build(:classroom_membership, student_number: value)
 
         expect(membership).not_to be_valid
@@ -203,13 +203,13 @@ RSpec.describe ClassroomMembership, type: :model do
       )
 
       ordered_ids = described_class
-        .where(id: [first_inactive.id, second_inactive.id])
+        .where(id: [ first_inactive.id, second_inactive.id ])
         .in_roster_order
         .pluck(:id)
 
       expect(ordered_ids).to eq(
-        [first_inactive, second_inactive]
-          .sort_by { |membership| [membership.user_id, membership.id] }
+        [ first_inactive, second_inactive ]
+          .sort_by { |membership| [ membership.user_id, membership.id ] }
           .map(&:id)
       )
     end
@@ -231,11 +231,11 @@ RSpec.describe ClassroomMembership, type: :model do
       )
 
       ordered_ids = described_class
-        .where(id: [second_membership.id, first_membership.id])
+        .where(id: [ second_membership.id, first_membership.id ])
         .in_roster_order
         .pluck(:id)
 
-      expect(ordered_ids).to eq([first_membership.id, second_membership.id])
+      expect(ordered_ids).to eq([ first_membership.id, second_membership.id ])
     end
   end
 
@@ -263,7 +263,7 @@ RSpec.describe ClassroomMembership, type: :model do
   end
 
   it "allows multiple inactive memberships for a student" do
-    memberships = [first_classroom, second_classroom].map do |classroom|
+    memberships = [ first_classroom, second_classroom ].map do |classroom|
       create(:classroom_membership, user: student, classroom: classroom, role: "student", status: "inactive")
     end
 

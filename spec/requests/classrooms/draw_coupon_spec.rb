@@ -78,7 +78,7 @@ RSpec.describe "Classrooms#draw_coupon", type: :request do
         post draw_coupon_classroom_path(classroom),
           params: { basis: "daily", mode: "default", user_id: student.id },
           as: :json
-      }.not_to change { [UserCoupon.count, CouponEvent.count] }
+      }.not_to change { [ UserCoupon.count, CouponEvent.count ] }
 
       expect(response).to have_http_status(:conflict)
       expect(json_body).to eq("ok" => false, "error" => "already_issued_today")
@@ -143,7 +143,7 @@ RSpec.describe "Classrooms#draw_coupon", type: :request do
       rendered = ApplicationController.renderer.render(
         partial: "user_coupons/list",
         locals: {
-          coupons: [coupon],
+          coupons: [ coupon ],
           user: student,
           pending_coupon_use_requests_by_coupon_id: {},
           viewer: student
@@ -346,7 +346,7 @@ RSpec.describe "Classrooms#draw_coupon", type: :request do
           post draw_coupon_classroom_path(classroom),
             params: { basis: "weekly", mode: "weekly_top", user_id: student.id },
             headers: { "ACCEPT" => "text/vnd.turbo-stream.html" }
-        end.not_to change { [UserCoupon.count, CouponEvent.count] }
+        end.not_to change { [ UserCoupon.count, CouponEvent.count ] }
       end
 
       expect(response).to have_http_status(:unprocessable_content)
@@ -363,7 +363,7 @@ RSpec.describe "Classrooms#draw_coupon", type: :request do
         post draw_coupon_classroom_path(classroom),
           params: { basis: "monthly", mode: "monthly_top", user_id: student.id },
           as: :json
-      end.not_to change { [UserCoupon.count, CouponEvent.count] }
+      end.not_to change { [ UserCoupon.count, CouponEvent.count ] }
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(json_body).to eq(
@@ -382,7 +382,7 @@ RSpec.describe "Classrooms#draw_coupon", type: :request do
         post draw_coupon_classroom_path(classroom),
           params: { basis: "daily", mode: "daily_top", user_id: student.id },
           as: :json
-      end.not_to change { [UserCoupon.count, CouponEvent.count] }
+      end.not_to change { [ UserCoupon.count, CouponEvent.count ] }
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(json_body["detail"]).to eq("coupons.draw.compliment_king_disabled")

@@ -8,61 +8,61 @@
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
 
-#demo_student_pin = '1234' if Rails.env.development? || Rails.env.test?
+# demo_student_pin = '1234' if Rails.env.development? || Rails.env.test?
 #
-#def pick_demo_avatar_key(gender, used_avatar_keys)
+# def pick_demo_avatar_key(gender, used_avatar_keys)
 #  pool = existing_demo_avatar_keys(User.avatar_keys_for(gender))
 #  available = pool - used_avatar_keys
 #  avatar_key = available.sample || pool.sample
 #
 #  used_avatar_keys << avatar_key if avatar_key.present?
 #  avatar_key
-#end
+# end
 #
-#def existing_demo_avatar_keys(keys)
+# def existing_demo_avatar_keys(keys)
 #  keys.select { |key| Rails.root.join("app/assets/images/avatars/#{key}.png").exist? }
-#end
+# end
 #
-#def pick_existing_demo_avatar_key(gender, fallback_key)
+# def pick_existing_demo_avatar_key(gender, fallback_key)
 #  existing_demo_avatar_keys(User.avatar_keys_for(gender)).sample || fallback_key
-#end
+# end
 #
-#admin_user = User.find_or_initialize_by(email: 'a@a')
-#admin_user.assign_attributes(
+# admin_user = User.find_or_initialize_by(email: 'a@a')
+# admin_user.assign_attributes(
 #  email: 'a@a',
 #  password: 'password',
 #  name: '관리자에이',
 #  role: 'admin',
 #  avatar_key: 'admin'
-#)
-#admin_user.save!
+# )
+# admin_user.save!
 #
-#teacherB = User.find_or_initialize_by(email: 'b@b')
-#teacherB.assign_attributes(
+# teacherB = User.find_or_initialize_by(email: 'b@b')
+# teacherB.assign_attributes(
 #  email: 'b@b',
 #  password: 'password',
 #  name: '티쳐비',
 #  role: 'teacher',
 #  gender: 'female',
 #  avatar_key: pick_existing_demo_avatar_key('female', 'teacherF01')
-#)
-#teacherB.save!
+# )
+# teacherB.save!
 #
-#teacherT = User.find_or_initialize_by(email: 't@t')
-#teacherT.assign_attributes(
+# teacherT = User.find_or_initialize_by(email: 't@t')
+# teacherT.assign_attributes(
 #  email: 't@t',
 #  password: 'password',
 #  name: '티쳐티',
 #  role: 'teacher',
 #  gender: 'male',
 #  avatar_key: pick_existing_demo_avatar_key('male', 'teacherM01')
-#)
-#teacherT.save!
+# )
+# teacherT.save!
 #
-#student_genders = (Array.new(15, 'boy') + Array.new(15, 'girl')).shuffle
-#used_student_avatar_keys = []
+# student_genders = (Array.new(15, 'boy') + Array.new(15, 'girl')).shuffle
+# used_student_avatar_keys = []
 #
-#students = 30.times.map do |i|
+# students = 30.times.map do |i|
 #  student = User.where(role: 'student', name: "학생#{i + 1}").first_or_initialize
 #  gender = student_genders[i] || (i.even? ? 'boy' : 'girl')
 #  avatar_key = pick_demo_avatar_key(gender, used_student_avatar_keys)
@@ -78,36 +78,36 @@
 #  student.assign_attributes(attrs)
 #  student.save!
 #  student
-#end
+# end
 #
-#classroom1 = Classroom.find_or_create_by!(name: '1반')
-#classroom2 = Classroom.find_or_create_by!(name: '2반')
+# classroom1 = Classroom.find_or_create_by!(name: '1반')
+# classroom2 = Classroom.find_or_create_by!(name: '2반')
 #
-#ClassroomMembership.find_or_create_by!(
+# ClassroomMembership.find_or_create_by!(
 #  user: teacherT,
 #  classroom: classroom1,
 #  role: 'teacher'
-#)
+# )
 #
-#ClassroomMembership.find_or_create_by!(
+# ClassroomMembership.find_or_create_by!(
 #  user: teacherB,
 #  classroom: classroom2,
 #  role: 'teacher'
-#)
+# )
 #
-#students.each do |student|
+# students.each do |student|
 #  ClassroomMembership.find_or_create_by!(
 #    user: student,
 #    classroom: classroom1,
 #    role: 'student'
 #  )
-#end
+# end
 #
-#if demo_student_pin.present?
+# if demo_student_pin.present?
 #  User.student.find_each do |student|
 #    student.update!(student_pin: demo_student_pin)
 #  end
-#end
+# end
 #
 # frozen_string_literal: true
 
@@ -396,7 +396,7 @@ puts "== 교사 개인 쿠폰 생성 =="
 
 # 교사 계정 생성 시점에는 관리자 라이브러리 쿠폰이 없었을 수 있다.
 # 라이브러리 쿠폰 생성 후 자동 채택을 다시 실행한다.
-[school_manager, classroom_teacher].each do |teacher|
+[ school_manager, classroom_teacher ].each do |teacher|
   CouponTemplates::AutoAdopter.setup_for_teacher!(teacher)
 end
 
@@ -410,7 +410,7 @@ compliment_preset_titles = [
   "바른 말과 행동을 실천했어요"
 ]
 
-[school_manager, classroom_teacher].each do |teacher|
+[ school_manager, classroom_teacher ].each do |teacher|
   compliment_preset_titles.each_with_index do |title, index|
     preset = ComplimentPreset
       .where(user: teacher)

@@ -22,7 +22,7 @@ RSpec.describe "public_holidays:sync" do
 
     expect { Rake::Task["public_holidays:sync"].invoke }.to output.to_stdout
 
-    expect(synced_years).to eq([current_year, current_year + 1])
+    expect(synced_years).to eq([ current_year, current_year + 1 ])
   end
 
   it "syncs only a specified year" do

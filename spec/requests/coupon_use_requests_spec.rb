@@ -92,7 +92,7 @@ RSpec.describe "Coupon use requests", type: :request do
 
     post request_user_coupon_use_path(student, coupon)
 
-    [teacher, manager, admin].each do |recipient|
+    [ teacher, manager, admin ].each do |recipient|
       expect(Turbo::StreamsChannel).to have_received(:broadcast_replace_to).with(
         classroom,
         :student_card_alerts,
@@ -100,7 +100,7 @@ RSpec.describe "Coupon use requests", type: :request do
         hash_including(partial: "users/student_card_alerts")
       )
     end
-    [removed_teacher, inactive_teacher, former_manager].each do |recipient|
+    [ removed_teacher, inactive_teacher, former_manager ].each do |recipient|
       expect(Turbo::StreamsChannel).not_to have_received(:broadcast_replace_to).with(
         classroom,
         :student_card_alerts,
@@ -108,7 +108,7 @@ RSpec.describe "Coupon use requests", type: :request do
         any_args
       )
     end
-    [teacher, admin].each do |recipient|
+    [ teacher, admin ].each do |recipient|
       expect(Turbo::StreamsChannel).to have_received(:broadcast_update_to).with(
         student,
         :managed_coupons,
@@ -117,7 +117,7 @@ RSpec.describe "Coupon use requests", type: :request do
         hash_including(partial: "user_coupons/list")
       )
     end
-    [manager, removed_teacher, inactive_teacher, former_manager].each do |recipient|
+    [ manager, removed_teacher, inactive_teacher, former_manager ].each do |recipient|
       expect(Turbo::StreamsChannel).not_to have_received(:broadcast_update_to).with(
         student,
         :managed_coupons,

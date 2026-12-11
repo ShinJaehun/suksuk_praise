@@ -47,7 +47,7 @@ RSpec.describe SchoolPolicy do
     it "allows an admin to view and manage every school" do
       admin = create(:user, :admin)
 
-      [school, other_school].each do |record|
+      [ school, other_school ].each do |record|
         policy = described_class.new(admin, record)
 
         expect(policy.index?).to eq(true)
@@ -85,7 +85,7 @@ RSpec.describe SchoolPolicy do
     end
 
     it "rejects a teacher without a school and a student" do
-      [create(:user, :teacher), create(:user, :student)].each do |user|
+      [ create(:user, :teacher), create(:user, :student) ].each do |user|
         policy = described_class.new(user, school)
 
         expect(policy.index?).to eq(false)

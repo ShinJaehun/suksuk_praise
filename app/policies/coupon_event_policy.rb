@@ -28,5 +28,4 @@ class CouponEventPolicy < ApplicationPolicy
   def index?
     user&.admin? || user&.active_teacher?
   end
-
 end

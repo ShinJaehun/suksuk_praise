@@ -131,5 +131,4 @@ class User < ApplicationRecord
 
     errors.add(:avatar_key, :inclusion)
   end
-
 end

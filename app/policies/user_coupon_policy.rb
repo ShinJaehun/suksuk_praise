@@ -48,7 +48,7 @@ class UserCouponPolicy < ApplicationPolicy
     ClassroomMembership.exists?(
       classroom_id: classroom.id,
       user_id: user.id,
-      role: 'teacher'
+      role: "teacher"
     )
   end
 end

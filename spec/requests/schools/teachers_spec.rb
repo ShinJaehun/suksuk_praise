@@ -288,7 +288,7 @@ RSpec.describe 'School teachers', type: :request do
       sign_in manager
       post school_teachers_path(school), params: {
         user: valid_teacher_params(email: 'school-teacher@example.com'),
-        classroom_ids: [''],
+        classroom_ids: [ '' ],
         school_id: other_school.id
       }
 
@@ -329,10 +329,10 @@ RSpec.describe 'School teachers', type: :request do
         post school_teachers_path(school),
              params: {
                user: valid_teacher_params(name: '', email: 'invalid-school-teacher@example.com'),
-               classroom_ids: [classroom.id]
+               classroom_ids: [ classroom.id ]
              },
              headers: { 'Accept' => Mime[:turbo_stream].to_s }
-      end.not_to(change { [User.count, SchoolMembership.count, CouponTemplate.count] })
+      end.not_to(change { [ User.count, SchoolMembership.count, CouponTemplate.count ] })
 
       document = Nokogiri::HTML(response.body)
       expect(response).to have_http_status(:unprocessable_content)
@@ -357,9 +357,9 @@ RSpec.describe 'School teachers', type: :request do
       expect do
         post school_teachers_path(school), params: {
           user: valid_teacher_params(email: 'invalid-assignment@example.com'),
-          classroom_ids: [valid_classroom.id, other_classroom.id]
+          classroom_ids: [ valid_classroom.id, other_classroom.id ]
         }
-      end.not_to(change { [User.count, SchoolMembership.count, ClassroomMembership.count] })
+      end.not_to(change { [ User.count, SchoolMembership.count, ClassroomMembership.count ] })
 
       document = Nokogiri::HTML(response.body)
       expect(response).to have_http_status(:unprocessable_content)
@@ -378,9 +378,9 @@ RSpec.describe 'School teachers', type: :request do
       expect do
         post school_teachers_path(school), params: {
           user: valid_teacher_params(email: 'missing-assignment@example.com'),
-          classroom_ids: [valid_classroom.id, missing_classroom_id]
+          classroom_ids: [ valid_classroom.id, missing_classroom_id ]
         }
-      end.not_to(change { [User.count, SchoolMembership.count, ClassroomMembership.count] })
+      end.not_to(change { [ User.count, SchoolMembership.count, ClassroomMembership.count ] })
 
       document = Nokogiri::HTML(response.body)
       expect(response).to have_http_status(:unprocessable_content)
@@ -389,7 +389,7 @@ RSpec.describe 'School teachers', type: :request do
     end
 
     it 'blocks direct posts outside the allowed school scope' do
-      [admin, other_manager, member, create(:user, :student)].each do |actor|
+      [ admin, other_manager, member, create(:user, :student) ].each do |actor|
         sign_in actor
 
         expect do
@@ -416,7 +416,7 @@ RSpec.describe 'School teachers', type: :request do
       membership = member.school_membership
       sign_in manager
 
-      patch school_teacher_path(school, member), params: { classroom_ids: [second_classroom.id] }
+      patch school_teacher_path(school, member), params: { classroom_ids: [ second_classroom.id ] }
 
       expect(response).to redirect_to(school_teachers_path(school))
       expect(member.reload.school_membership).to eq(membership)
@@ -425,10 +425,10 @@ RSpec.describe 'School teachers', type: :request do
       expect(member.classroom_memberships.teacher.exists?(classroom: second_classroom)).to eq(true)
       expect(member.classroom_memberships.teacher.exists?(classroom: other_classroom)).to eq(true)
 
-      patch school_teacher_path(school, member), params: { classroom_ids: [''] }
+      patch school_teacher_path(school, member), params: { classroom_ids: [ '' ] }
 
       expect(response).to redirect_to(school_teachers_path(school))
-      expect(member.classroom_memberships.teacher.where(classroom: [first_classroom, second_classroom])).to be_empty
+      expect(member.classroom_memberships.teacher.where(classroom: [ first_classroom, second_classroom ])).to be_empty
       expect(member.classroom_memberships.teacher.exists?(classroom: other_classroom)).to eq(true)
     end
 
@@ -436,7 +436,7 @@ RSpec.describe 'School teachers', type: :request do
       classroom = create(:classroom, school: school)
       sign_in manager
 
-      patch school_teacher_path(school, manager), params: { classroom_ids: [classroom.id] }
+      patch school_teacher_path(school, manager), params: { classroom_ids: [ classroom.id ] }
 
       expect(response).to redirect_to(school_teachers_path(school))
       expect(manager.reload.school_membership).to be_manager
@@ -451,7 +451,7 @@ RSpec.describe 'School teachers', type: :request do
       sign_in manager
 
       patch school_teacher_path(school, member),
-            params: { classroom_ids: [valid_classroom.id, other_classroom.id] },
+            params: { classroom_ids: [ valid_classroom.id, other_classroom.id ] },
             headers: { 'Accept' => Mime[:turbo_stream].to_s }
 
       expect(response).to have_http_status(:unprocessable_content)
@@ -461,7 +461,7 @@ RSpec.describe 'School teachers', type: :request do
       expect(document.at_css(%(input[name="classroom_ids[]"][value="#{valid_classroom.id}"][checked]))).to be_present
       expect(member.classroom_memberships.teacher.pluck(:classroom_id)).to contain_exactly(existing_classroom.id)
 
-      patch school_teacher_path(school, member), params: { classroom_ids: ['abc'] }
+      patch school_teacher_path(school, member), params: { classroom_ids: [ 'abc' ] }
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include('<!DOCTYPE html>')
@@ -473,7 +473,7 @@ RSpec.describe 'School teachers', type: :request do
       other_teacher = create(:school_membership, school: other_school, user: create(:user, :teacher)).user
       student = create(:user, :student)
 
-      [unassigned_teacher, other_teacher, student].each do |user|
+      [ unassigned_teacher, other_teacher, student ].each do |user|
         sign_in manager
 
         get edit_school_teacher_path(school, user)
@@ -487,10 +487,10 @@ RSpec.describe 'School teachers', type: :request do
       other_teacher = create(:school_membership, school: other_school, user: create(:user, :teacher)).user
       student = create(:user, :student)
 
-      [unassigned_teacher, other_teacher, student].each do |user|
+      [ unassigned_teacher, other_teacher, student ].each do |user|
         sign_in manager
 
-        patch school_teacher_path(school, user), params: { classroom_ids: [''] }
+        patch school_teacher_path(school, user), params: { classroom_ids: [ '' ] }
 
         expect(response).to have_http_status(:not_found)
       end
@@ -500,15 +500,15 @@ RSpec.describe 'School teachers', type: :request do
       classroom = create(:classroom, school: school)
 
       sign_in other_manager
-      patch school_teacher_path(school, member), params: { classroom_ids: [classroom.id] }
+      patch school_teacher_path(school, member), params: { classroom_ids: [ classroom.id ] }
       expect(response).to have_http_status(:not_found)
 
       sign_in member
-      patch school_teacher_path(school, member), params: { classroom_ids: [classroom.id] }
+      patch school_teacher_path(school, member), params: { classroom_ids: [ classroom.id ] }
       expect(response).to redirect_to(root_path)
 
       sign_in admin
-      patch school_teacher_path(school, member), params: { classroom_ids: [classroom.id] }
+      patch school_teacher_path(school, member), params: { classroom_ids: [ classroom.id ] }
       expect(response).to redirect_to(root_path)
     end
   end

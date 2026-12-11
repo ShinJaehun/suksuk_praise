@@ -33,7 +33,7 @@ RSpec.describe Classrooms::ShowContext do
     context = build_context
 
     expect(context.student_memberships.to_a).to eq(
-      [first_membership, second_membership, unnumbered_membership]
+      [ first_membership, second_membership, unnumbered_membership ]
     )
     expect(context.students.pluck(:id)).to contain_exactly(first.id, second.id, unnumbered.id)
   end
@@ -73,7 +73,7 @@ RSpec.describe Classrooms::ShowContext do
     loaded_uploaded_user = loaded_uploaded_membership.user
     loaded_default_user = loaded_default_membership.user
 
-    expect(memberships.map(&:id)).to eq([uploaded_membership.id, default_membership.id])
+    expect(memberships.map(&:id)).to eq([ uploaded_membership.id, default_membership.id ])
     expect(loaded_uploaded_membership.association(:user)).to be_loaded
     expect(loaded_default_membership.association(:user)).to be_loaded
     expect(loaded_uploaded_user.association(:avatar_attachment)).to be_loaded
@@ -90,7 +90,7 @@ RSpec.describe Classrooms::ShowContext do
     create(:classroom_membership, classroom: classroom, user: earlier, role: 'teacher')
     create(:classroom_membership, classroom: classroom, user: inactive, role: 'teacher')
 
-    expect(build_context.homeroom_teachers.to_a).to eq([earlier, later])
+    expect(build_context.homeroom_teachers.to_a).to eq([ earlier, later ])
   end
 
   it 'returns enabled and currently refreshable compliment king periods' do
@@ -164,7 +164,7 @@ RSpec.describe Classrooms::ShowContext do
     earlier = create(:compliment_preset, user: teacher, position: 1)
     create(:compliment_preset, user: teacher, active: false)
 
-    expect(build_context.active_compliment_presets.to_a).to eq([earlier, later])
+    expect(build_context.active_compliment_presets.to_a).to eq([ earlier, later ])
     expect(build_context(include_compliment_presets: false).active_compliment_presets).to be_nil
   end
 

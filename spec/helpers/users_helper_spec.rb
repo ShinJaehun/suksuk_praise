@@ -27,7 +27,7 @@ RSpec.describe UsersHelper, type: :helper do
     end
 
     it "falls back when an allowed avatar key does not have an asset" do
-      allow(helper).to receive(:available_avatar_keys).and_return(User::AVATAR_KEYS - ["teacherF06"])
+      allow(helper).to receive(:available_avatar_keys).and_return(User::AVATAR_KEYS - [ "teacherF06" ])
 
       user = build(:user, :teacher, gender: "female", avatar_key: "teacherF06")
 

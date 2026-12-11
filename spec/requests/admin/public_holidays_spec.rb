@@ -26,7 +26,7 @@ RSpec.describe 'Admin public holiday sync', type: :request do
     expect(response).to have_http_status(:ok)
     document = Nokogiri::HTML(response.body)
 
-    [2025, 2026, 2027].each do |year|
+    [ 2025, 2026, 2027 ].each do |year|
       form = sync_form_for(document, year)
       expect(form).to be_present
       expect(sync_button_for(document, year)&.text).to include("#{year}년 동기화")
@@ -101,7 +101,7 @@ RSpec.describe 'Admin public holiday sync', type: :request do
     post sync_admin_public_holidays_path(year: '2026')
     expect(response).to redirect_to(new_user_session_path)
 
-    [manager, teacher, student].each do |user|
+    [ manager, teacher, student ].each do |user|
       sign_in user
       post sync_admin_public_holidays_path(year: '2026')
       expect(response).to redirect_to(root_path)
