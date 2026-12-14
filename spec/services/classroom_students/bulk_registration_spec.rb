@@ -27,6 +27,31 @@ RSpec.describe ClassroomStudents::BulkRegistration do
     )
   end
 
+  describe ".preview" do
+    it "starts at one when active students have no numbers" do
+      create(:classroom_membership, classroom: classroom, user: create(:user, :student))
+
+      result = described_class.preview(classroom: classroom, student_pin: "2468", student_count: 2)
+
+      expect(result).to be_success
+      expect(result.rows.pluck(:student_number)).to eq(%w[1 2])
+    end
+
+    it "starts after the highest active number in the classroom without filling gaps" do
+      [ 2, 7 ].each do |number|
+        create(:classroom_membership, classroom: classroom, user: create(:user, :student), student_number: number)
+      end
+      create(:classroom_membership, classroom: classroom, user: create(:user, :student),
+        status: "inactive", student_number: 20)
+      create(:classroom_membership, user: create(:user, :student), student_number: 30)
+
+      result = described_class.preview(classroom: classroom, student_pin: "2468", student_count: 2)
+
+      expect(result).to be_success
+      expect(result.rows.pluck(:student_number)).to eq(%w[8 9])
+    end
+  end
+
   it "creates every student and membership in the submitted roster" do
     result = call_workflow
 

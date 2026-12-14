@@ -512,6 +512,10 @@ RSpec.describe 'Classroom students', type: :request do
     end
 
     it 'previews student draft rows without writing to the database' do
+      active_student = create(:user, :student, gender: 'boy', avatar_key: 'boy04')
+      inactive_student = create(:user, :student, gender: 'girl', avatar_key: 'girl03')
+      create(:classroom_membership, classroom: classroom, user: active_student, student_number: 4)
+      create(:classroom_membership, classroom: classroom, user: inactive_student, status: 'inactive', student_number: 10)
       user_count = User.student.count
       membership_count = ClassroomMembership.count
 
@@ -523,6 +527,7 @@ RSpec.describe 'Classroom students', type: :request do
 
       document = Nokogiri::HTML.fragment(response.body)
       rows = document.css('#bulk-student-draft-list > .bulk-student-draft-row')
+      form = document.at_css('#bulk-student-preview-form')
 
       expect(ClassroomMembership.count).to eq(membership_count)
       expect(User.student.count).to eq(user_count)
@@ -535,7 +540,9 @@ RSpec.describe 'Classroom students', type: :request do
       expect(response.body).to include('name="students[0][gender]"')
       expect(response.body).to include('name="students[0][avatar_key]"')
       expect(response.body).to include('data-bulk-student-draft-target="studentCount"')
-      expect(response.body).to include('value="1"', 'value="2"', 'value="3"')
+      expect(rows.css('input[type="number"]').map { |input| input['value'] }).to eq(%w[5 6 7])
+      expect(form['data-bulk-student-draft-max-active-student-number-value']).to eq('4')
+      expect(JSON.parse(form['data-bulk-student-draft-used-avatar-keys-value'])).to include('boy04', 'girl03')
       expect(response.body).to include('bulk-student-draft#selectGender')
       expect(response.body).to include('bulk-student-draft#add', 'bulk-student-draft#remove')
       expect(response.body).not_to include('name="students[0][email]"')
@@ -873,6 +880,9 @@ RSpec.describe 'Classroom students', type: :request do
     end
 
     it 'rolls back when final submitted rows are invalid and keeps entered drafts visible' do
+      existing_student = create(:user, :student, gender: 'boy', avatar_key: 'boy04')
+      create(:classroom_membership, classroom: classroom, user: existing_student, student_number: 8)
+
       expect do
         post bulk_create_classroom_students_path(classroom),
              params: {
@@ -893,6 +903,13 @@ RSpec.describe 'Classroom students', type: :request do
       expect(response.body).not_to include('bulk_student_draft_1')
       expect(response.body).to include('이름을 입력해 주세요')
       expect(response.body).to include('value="abc"')
+
+      document = Nokogiri::HTML.fragment(response.body)
+      form = document.at_css('#bulk-student-preview-form')
+      expect(form['data-bulk-student-draft-max-active-student-number-value']).to eq('8')
+      expect(JSON.parse(form['data-bulk-student-draft-used-avatar-keys-value'])).to include('boy04')
+      avatar_inputs = form.css('#bulk-student-draft-list input[data-bulk-student-draft-target="avatarKey"]')
+      expect(avatar_inputs.map { |input| input['value'] }).to eq(%w[boy01 girl01])
     end
 
     it 'does not create students when final submitted rows are empty' do
@@ -923,6 +940,10 @@ RSpec.describe 'Classroom students', type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include('id="bulk-student-preview-form"')
       expect(response.body).to include('HTML 유지 학생', 'value="abc"')
+
+      row = Nokogiri::HTML.fragment(response.body).at_css('#bulk_student_draft_html-row')
+      expect(row.at_css('input[data-bulk-student-draft-target="avatarKey"]')['value']).to eq('boy01')
+      expect(row.at_css('img[data-bulk-student-draft-target="avatarPreview"]')['src']).to include('avatars/boy01')
     end
 
     it 'does not create students when final PIN is blank' do

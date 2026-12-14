@@ -114,10 +114,11 @@ module ClassroomStudents
     end
 
     def build_rows(student_count)
+      first_number = @classroom.max_active_student_number + 1
       Array.new(student_count) do |index|
         {
           index: index.to_s,
-          student_number: (index + 1).to_s,
+          student_number: (first_number + index).to_s,
           name: "",
           gender: "",
           avatar_key: ""

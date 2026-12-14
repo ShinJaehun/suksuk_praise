@@ -82,6 +82,8 @@
 - teacher/admin은 구성원 관리 화면에서 현재 교실의 active 학생 PIN을 한 번에 재설정할 수 있다. inactive 학생 PIN은 일괄 재설정 대상에서 제외하며 기존 PIN 값은 화면에 표시하지 않는다.
 - `/classrooms` 교실 카드의 학생 수와 학생 avatar preview는 active student membership 기준이다.
 - 여러 학생 등록은 학생 수와 공통 PIN으로 명단 draft를 만들고 각 행에서 출석번호, 이름, 성별, 기본 썸네일을 입력한다. 기존 active 학생과 새 draft를 합산해 최대 30명까지 허용한다.
+- `ClassroomStudents::BulkRegistration`은 교실의 최대 active 학생 출석번호 다음부터 초기 draft 번호를 채운다. 미리보기는 기존 최대 번호와 구성원의 사용 중인 썸네일을 Stimulus에 전달한다. 행 추가는 현재 draft의 번호까지 고려하며, 성별을 선택하거나 바꾼 행의 썸네일만 무작위로 배정한다. 썸네일 중복 회피에는 비활성 구성원과 다른 draft 행도 포함하고 미사용 썸네일이 없으면 성별 pool 전체에서 선택한다.
+- 여러 학생 등록 검증 실패 시 HTML과 Turbo 미리보기에서 제출한 입력과 썸네일을 유지한다.
 - 여러 학생 등록 제한을 초과하면 Turbo modal content-missing 없이 alert를 표시하고 modal을 닫는다.
 - 여러 학생 등록 submit 중에는 modal 입력과 버튼 조작을 잠그고, 응답 실패 시 잠금을 복구한다.
 - teacher/admin은 교실 화면에서 학생 로그인 modal을 열어 학생 로그인 URL을 확인할 수 있다.

@@ -27,7 +27,7 @@ class ClassroomStudentsController < ApplicationController
   end
 
   def create
-    used_avatar_keys = used_avatar_keys_in_classroom
+    used_avatar_keys = @classroom.used_avatar_keys
     attrs = user_params.merge(
       role: "student",
       points: 0
@@ -158,7 +158,7 @@ class ClassroomStudentsController < ApplicationController
     attrs = managed_student_params
     attrs.delete(:avatar_key) if retained_current_avatar_after_gender_change?(attrs)
     if reassign_avatar_key?(attrs)
-      attrs[:avatar_key] = pick_avatar_key(attrs[:gender], used_avatar_keys_in_classroom(excluding: @student))
+      attrs[:avatar_key] = pick_avatar_key(attrs[:gender], @classroom.used_avatar_keys(excluding: @student))
     end
 
     if update_managed_student(attrs)
@@ -383,14 +383,6 @@ class ClassroomStudentsController < ApplicationController
       .active
       .in_roster_order
       .preload(:user)
-  end
-
-  def used_avatar_keys_in_classroom(excluding: nil)
-    scope = @classroom.classroom_memberships
-      .joins(:user)
-      .where.not(users: { avatar_key: nil })
-    scope = scope.where.not(users: { id: excluding.id }) if excluding
-    scope.distinct.pluck("users.avatar_key")
   end
 
   def pick_avatar_key(gender, used_avatar_keys)

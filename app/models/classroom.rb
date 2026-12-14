@@ -37,6 +37,16 @@ class Classroom < ApplicationRecord
       classroom_memberships.student.active.count
     end
 
+    def max_active_student_number
+      classroom_memberships.student.active.maximum(:student_number).to_i
+    end
+
+    def used_avatar_keys(excluding: nil)
+      scope = classroom_memberships.joins(:user).where.not(users: { avatar_key: nil })
+      scope = scope.where.not(users: { id: excluding.id }) if excluding
+      scope.distinct.pluck("users.avatar_key")
+    end
+
     def enabled_compliment_king_periods
       COMPLIMENT_KING_PERIODS.select { |period| compliment_king_enabled_for?(period) }
     end
