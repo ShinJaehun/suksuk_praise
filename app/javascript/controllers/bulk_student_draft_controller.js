@@ -9,7 +9,9 @@ export default class extends Controller {
     countLabel: String,
     girlAvatarKeys: Array,
     girlAvatarUrls: Array,
-    maxRows: Number
+    maxActiveStudentNumber: Number,
+    maxRows: Number,
+    usedAvatarKeys: Array
   }
 
   connect() {
@@ -50,27 +52,32 @@ export default class extends Controller {
     if (!row) return
 
     const gender = radio.value
-    const sameGenderRows = this.rowTargets.filter((candidate) => {
-      return candidate.querySelector("input[type='radio']:checked")?.value === gender
-    })
     const keys = gender === "boy" ? this.boyAvatarKeysValue : this.girlAvatarKeysValue
     const urls = gender === "boy" ? this.boyAvatarUrlsValue : this.girlAvatarUrlsValue
     if (keys.length === 0 || urls.length === 0) return
 
-    sameGenderRows.forEach((candidate, position) => {
-      const poolIndex = position % keys.length
-      const avatarKey = candidate.querySelector("[data-bulk-student-draft-target='avatarKey']")
-      const preview = candidate.querySelector("[data-bulk-student-draft-target='avatarPreview']")
-      const placeholder = candidate.querySelector("[data-bulk-student-draft-target='avatarPlaceholder']")
+    const usedKeys = new Set(this.usedAvatarKeysValue)
+    for (const otherRow of this.rowTargets) {
+      if (otherRow === row) continue
 
-      if (avatarKey) avatarKey.value = keys[poolIndex]
-      if (preview) {
-        preview.src = urls[poolIndex]
-        preview.alt = this.avatarAltValue
-        preview.classList.remove("hidden")
-      }
-      placeholder?.classList.add("hidden")
-    })
+      const key = otherRow.querySelector("[data-bulk-student-draft-target='avatarKey']")?.value
+      if (key) usedKeys.add(key)
+    }
+
+    const available = keys.filter((key) => !usedKeys.has(key))
+    const pool = available.length > 0 ? available : keys
+    const selectedKey = pool[Math.floor(Math.random() * pool.length)]
+    const avatarKey = row.querySelector("[data-bulk-student-draft-target='avatarKey']")
+    const preview = row.querySelector("[data-bulk-student-draft-target='avatarPreview']")
+    const placeholder = row.querySelector("[data-bulk-student-draft-target='avatarPlaceholder']")
+
+    if (avatarKey) avatarKey.value = selectedKey
+    if (preview) {
+      preview.src = urls[keys.indexOf(selectedKey)]
+      preview.alt = this.avatarAltValue
+      preview.classList.remove("hidden")
+    }
+    placeholder?.classList.add("hidden")
   }
 
   nextStudentNumber() {
@@ -79,7 +86,7 @@ export default class extends Controller {
       .filter((value) => /^[1-9]\d*$/.test(value))
       .map(Number)
 
-    return numbers.length > 0 ? Math.max(...numbers) + 1 : 1
+    return Math.max(this.maxActiveStudentNumberValue, ...numbers) + 1
   }
 
   updateCount() {

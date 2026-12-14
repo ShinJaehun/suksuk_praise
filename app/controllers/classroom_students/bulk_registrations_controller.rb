@@ -1,6 +1,4 @@
 class ClassroomStudents::BulkRegistrationsController < ApplicationController
-  helper_method :return_to_context
-
   before_action :authenticate_user!
   before_action :set_classroom
   before_action :authorize_manage!
@@ -27,17 +25,8 @@ class ClassroomStudents::BulkRegistrationsController < ApplicationController
     )
     return render_bulk_setup(error_message: result.error, status: :unprocessable_content) unless result.success?
 
-    @student_drafts = result.rows
     render partial: "classroom_students/bulk_preview",
-      locals: {
-        classroom: @classroom,
-        return_to: return_to_context,
-        student_pin: bulk_student_pin,
-        student_drafts: @student_drafts,
-        remaining_capacity: bulk_remaining_capacity,
-        error_message: nil,
-        draft_errors: {}
-      },
+      locals: bulk_preview_locals(result),
       status: :ok
   end
 
@@ -47,8 +36,7 @@ class ClassroomStudents::BulkRegistrationsController < ApplicationController
       student_pin: bulk_student_pin,
       rows: params.fetch(:students, {})
     )
-    @student_drafts = result.rows
-    return render_bulk_preview_error(result.error, result.row_errors) unless result.success?
+    return render_bulk_preview_error(result) unless result.success?
 
     message = t("students.bulk_create.success", count: result.students.size)
     respond_to do |format|
@@ -135,26 +123,31 @@ class ClassroomStudents::BulkRegistrationsController < ApplicationController
       status: status
   end
 
-  def render_bulk_preview_error(error_message, draft_errors)
-    @bulk_remaining_capacity = bulk_remaining_capacity
+  def bulk_preview_locals(result, student_pin: bulk_student_pin)
+    {
+      classroom: @classroom,
+      return_to: return_to_context,
+      student_pin: student_pin,
+      student_drafts: result.rows,
+      remaining_capacity: bulk_remaining_capacity,
+      max_active_student_number: @classroom.max_active_student_number,
+      used_avatar_keys: @classroom.used_avatar_keys,
+      error_message: result.error,
+      draft_errors: result.row_errors
+    }
+  end
+
+  def render_bulk_preview_error(result)
     respond_to do |format|
       format.html do
         render partial: "classroom_students/bulk_preview",
-          locals: {
-            classroom: @classroom,
-            return_to: return_to_context,
-            student_pin: bulk_student_pin,
-            student_drafts: @student_drafts,
-            remaining_capacity: @bulk_remaining_capacity,
-            error_message: error_message,
-            draft_errors: draft_errors
-          },
+          locals: bulk_preview_locals(result),
           status: :unprocessable_content
       end
       format.turbo_stream do
-        flash.now[:alert] = error_message
-        @draft_errors = draft_errors
+        flash.now[:alert] = result.error
         render "classroom_students/bulk_create_error",
+          locals: { preview_locals: bulk_preview_locals(result, student_pin: params[:student_pin]) },
           layout: "application",
           status: :unprocessable_content
       end

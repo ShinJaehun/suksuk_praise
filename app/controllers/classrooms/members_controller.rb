@@ -170,7 +170,8 @@ class Classrooms::MembersController < ApplicationController
       end
       format.turbo_stream do
         flash.now[:alert] = @student_pin_error
-        render :edit_student_pin, formats: :html, layout: false, status: :unprocessable_content
+        render :edit_student_pin, formats: :html, content_type: "text/html", layout: false,
+          status: :unprocessable_content
       end
     end
   end
@@ -183,7 +184,8 @@ class Classrooms::MembersController < ApplicationController
       end
       format.turbo_stream do
         flash.now[:alert] = t("students.members.update_names.#{error_key}")
-        render :edit_student_names, formats: :html, status: :unprocessable_content, layout: false
+        render :edit_student_names, formats: :html, content_type: "text/html", layout: false,
+          status: :unprocessable_content
       end
     end
   end
