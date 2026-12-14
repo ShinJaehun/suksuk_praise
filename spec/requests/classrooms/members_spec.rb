@@ -634,8 +634,13 @@ RSpec.describe 'Classroom members', type: :request do
           memberships[0].id => { student_number: '2', name: students[0].name },
           memberships[1].id => { student_number: '2', name: students[1].name }
         }
-      }
+      }, headers: { 'ACCEPT' => 'text/vnd.turbo-stream.html, text/html', 'Turbo-Frame' => 'modal' }
+
+      document = Nokogiri::HTML.fragment(response.body)
       expect(response).to have_http_status(:unprocessable_content)
+      expect(response.media_type).to eq('text/html')
+      expect(document.css('turbo-frame#modal').size).to eq(1)
+      expect(document.at_css('turbo-frame#modal form#student_names_form')).to be_present
       expect(response.body.scan('2번 출석번호가 중복되었습니다.').size).to be >= 2
 
       patch classroom_member_student_names_path(classroom), params: {
@@ -1028,11 +1033,14 @@ RSpec.describe 'Classroom members', type: :request do
 
       patch classroom_member_student_pin_path(classroom),
             params: { student_pin: '' },
-            headers: turbo_headers
+            headers: turbo_headers.merge('Turbo-Frame' => 'modal')
 
+      document = Nokogiri::HTML.fragment(response.body)
       expect(response).to have_http_status(:unprocessable_content)
+      expect(response.media_type).to eq('text/html')
       expect(response.body).to include(I18n.t('students.members.pin_reset.blank'))
-      expect(response.body).to include('id="modal"')
+      expect(document.css('turbo-frame#modal').size).to eq(1)
+      expect(document.at_css('turbo-frame#modal form input[name="student_pin"]')).to be_present
       expect(active_student.reload.authenticate_student_pin('1234')).to be_truthy
     end
 
