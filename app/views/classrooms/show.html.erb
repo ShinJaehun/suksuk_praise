@@ -1,4 +1,5 @@
-<section class="mx-auto w-full max-w-[112rem] space-y-3 pt-2" data-controller="compliment-king-toggle">
+<section class="mx-auto w-full max-w-[112rem] space-y-3 pt-2"
+         data-controller="compliment-king-toggle<%= " compliment-feedback" if @can_create_compliment %>">
   <%= turbo_stream_from @classroom, :student_card_alerts, current_user %>
   <% if @can_manage_classroom %>
     <div data-controller="student-card-alert-reconciliation"
@@ -10,6 +11,18 @@
       <h1 class="min-w-0 max-w-full wrap-anywhere text-2xl font-extrabold tracking-tight text-slate-900"><%= @classroom.name %></h1>
 
       <div class="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+        <% if @can_create_compliment %>
+          <button type="button" aria-pressed="true"
+                  data-compliment-feedback-target="soundToggle"
+                  data-action="compliment-feedback#toggleSound"
+                  class="group self-start rounded-lg border border-slate-300 bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200 sm:self-auto">
+            <%= t("classrooms.show.compliment_sound") %>
+            <span aria-hidden="true" class="hidden group-aria-pressed:inline"><%= t("classrooms.show.compliment_sound_on") %></span>
+            <span aria-hidden="true" class="group-aria-pressed:hidden"><%= t("classrooms.show.compliment_sound_off") %></span>
+          </button>
+          <audio hidden preload="auto" src="<%= asset_path("retro_coin.wav") %>" data-compliment-feedback-target="audio"></audio>
+        <% end %>
+
         <% if @can_refresh_compliment_king %>
           <% @refreshable_compliment_king_periods.each do |period| %>
             <% frame_id = compliment_king_frame_id(@classroom, period) %>
