@@ -34,7 +34,7 @@ class ComplimentsController < ApplicationController
     @compliment_preset = find_compliment_preset
     reason = @compliment_preset&.title
 
-    @classroom.with_lock do
+    created_compliment = @classroom.with_lock do
       if Compliment.where(
            classroom_id: @classroom.id,
            giver_id:     current_user.id,
@@ -61,7 +61,7 @@ class ComplimentsController < ApplicationController
       end
 
       ApplicationRecord.transaction(requires_new: true) do
-        @created_compliment = Compliment.create!(
+        compliment = Compliment.create!(
           classroom_id: @classroom.id,
           giver_id:     current_user.id,
           receiver_id:  @receiver.id,
@@ -70,6 +70,7 @@ class ComplimentsController < ApplicationController
           reason: reason
         )
         @receiver.increment!(:points)
+        compliment
       end
     end
 
@@ -83,7 +84,7 @@ class ComplimentsController < ApplicationController
 
     respond_to do |f|
       f.html { redirect_to classroom_student_path(@classroom, @receiver), status: :see_other }
-      f.turbo_stream { render :create, layout: "application" }
+      f.turbo_stream { render :create, layout: "application", locals: { created_compliment: created_compliment } }
       f.json { render json: { ok: true, receiver_id: @receiver.id }, status: :created }
     end
 

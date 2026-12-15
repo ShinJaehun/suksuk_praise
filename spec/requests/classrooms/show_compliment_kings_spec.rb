@@ -81,7 +81,7 @@ RSpec.describe "Classrooms compliment kings", type: :request do
 
       expect(response).to have_http_status(:ok)
       document = Nokogiri::HTML(response.body)
-      expect(document.at_css('[data-controller="compliment-king-toggle"]')).to be_present
+      expect(document.at_css('[data-controller~="compliment-king-toggle"]')).to be_present
 
       %w[daily weekly monthly].each do |period|
         frame_id = dom_id(classroom, :"compliment_king_#{period}")

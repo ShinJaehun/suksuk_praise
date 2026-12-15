@@ -234,10 +234,17 @@ RSpec.describe 'Compliments#create', type: :request do
 
     it 'updates the student card compliment count while preserving its held coupon count' do
       sign_in teacher
-      create(:user_coupon, user: student, classroom: classroom)
+      coupon = create(:user_coupon, user: student, classroom: classroom)
+      create(:coupon_use_request, user_coupon: coupon)
       coupon_count_id = dom_target(classroom, student, :held_coupon_count)
+      alerts_id = dom_id(student, :student_card_alerts)
       get classroom_path(classroom)
-      expect(Nokogiri::HTML(response.body).at_css("##{coupon_count_id}").text.squish).to eq('쿠폰 1')
+      document = Nokogiri::HTML(response.body)
+      expect(document.at_css("##{coupon_count_id}").text.squish).to eq('쿠폰 1')
+      expect(document.at_css(%(##{alerts_id} [data-alert-kind="coupon"]:not(.hidden)))).to be_present
+      expect(document.at_css('[data-compliment-feedback-target="success"]')).to be_nil
+      expect(document.at_css('audio[data-compliment-feedback-target="audio"]')['src']).to match(%r{/retro_coin(?:-[a-f0-9]+)?\.wav\z})
+      expect(document.at_css('[data-compliment-feedback-target="soundToggle"]')['aria-pressed']).to eq('true')
 
       travel_to Time.zone.local(2026, 4, 7, 10, 0, 0) do
         create(:compliment, classroom: classroom, giver: teacher, receiver: student, given_at: 1.day.ago)
@@ -254,13 +261,17 @@ RSpec.describe 'Compliments#create', type: :request do
       expect(response.media_type).to eq('text/vnd.turbo-stream.html')
       streams = Nokogiri::HTML.fragment(response.body)
       compliment_count_id = dom_target(classroom, student, :today_compliment_count)
-      expect(streams.at_css(%(turbo-stream[action="update"][target="#{compliment_count_id}"] template)).text.squish)
-        .to eq('칭찬 1')
+      count_update = streams.at_css(%(turbo-stream[action="update"][target="#{compliment_count_id}"] template))
+      expect(count_update.text.squish).to eq('칭찬 1')
+      signal = count_update.at_css('[data-compliment-feedback-target="success"]')
+      expect(signal['data-compliment-id']).to eq(Compliment.order(:id).last.id.to_s)
+      expect(signal['data-increment']).to eq('+1')
       expect(streams.at_css(%(turbo-stream[target="#{coupon_count_id}"]))).to be_nil
+      expect(streams.at_css(%(turbo-stream[target="#{alerts_id}"]))).to be_nil
       expect(streams.at_css(%(turbo-stream[target="#{dom_id(student)}"]))).to be_nil
     end
 
-    it 'keeps general and custom compliment controls after turbo stream refresh' do
+    it 'returns feedback while keeping both compliment controls after a custom compliment' do
       preset = create(:compliment_preset, user: teacher, title: '친구의 학습을 도와줌')
       sign_in teacher
 
@@ -271,6 +282,11 @@ RSpec.describe 'Compliments#create', type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(I18n.t('ui.buttons.compliment'))
       expect(response.body).to include(I18n.t('ui.buttons.custom_compliment'))
+      count_id = dom_target(classroom, student, :today_compliment_count)
+      signal = Nokogiri::HTML.fragment(response.body).at_css(
+        %(turbo-stream[target="#{count_id}"] [data-compliment-feedback-target="success"])
+      )
+      expect(signal['data-compliment-id']).to eq(Compliment.find_by!(compliment_preset: preset).id.to_s)
     end
 
     it 'shows the custom compliment button only when the current user has active presets' do
@@ -421,6 +437,7 @@ RSpec.describe 'Compliments#create', type: :request do
         expect(response.media_type).to eq('text/vnd.turbo-stream.html')
         expect(response.body).to include(%(target="#{dom_target(classroom, student, :today_compliment_count)}"))
         expect(response.body).not_to include(%(target="#{dom_target(classroom, student, :held_coupon_count)}"))
+        expect(response.body).not_to include('data-compliment-feedback-target="success"')
         expect(student.reload.points).to eq(1)
       end
     end
@@ -486,6 +503,20 @@ RSpec.describe 'Compliments#create', type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(json_body['ok']).to eq(false)
       expect(student.reload.points).to eq(0)
+    end
+
+    it 'omits feedback from a Turbo response when point increment fails after compliment creation' do
+      sign_in teacher
+      allow_any_instance_of(User).to receive(:increment!).and_raise(ActiveRecord::RecordInvalid.new(student))
+
+      expect do
+        post classroom_compliments_path(classroom),
+             params: { compliment: { receiver_id: student.id } },
+             headers: { 'ACCEPT' => 'text/vnd.turbo-stream.html' }
+      end.not_to change(Compliment, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).not_to include('data-compliment-feedback-target="success"')
     end
   end
 end

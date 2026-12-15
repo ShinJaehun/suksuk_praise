@@ -56,12 +56,12 @@ class ClassroomsController < ApplicationController
     @can_manage_classroom = policy(@classroom).update?
     @can_manage_classroom_members = policy(@classroom).manage_members?
     @can_refresh_compliment_king = policy(@classroom).refresh_compliment_king?
-    can_create_compliment = policy(@classroom).create_compliment?
+    @can_create_compliment = policy(@classroom).create_compliment?
     context = Classrooms::ShowContext.new(
       classroom: @classroom,
       current_user: current_user,
       include_student_alerts: @can_manage_classroom,
-      include_compliment_presets: can_create_compliment
+      include_compliment_presets: @can_create_compliment
     )
     @homeroom_teachers = context.homeroom_teachers
     @enabled_compliment_king_periods = context.enabled_compliment_king_periods

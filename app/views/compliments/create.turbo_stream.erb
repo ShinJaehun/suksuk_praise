@@ -1,3 +1,4 @@
+<%# locals: (created_compliment: nil) %>
 <% if defined?(@kpi_counts) %>
   <%= turbo_stream.update dom_id(@receiver, :kpis) do %>
     <%= render partial: "users/kpi_chips",
@@ -6,6 +7,12 @@
 
   <%= turbo_stream.update dom_target(@classroom, @receiver, :today_compliment_count) do %>
     <%= t("classrooms.student_card.compliment_count_html", value: tag.strong(@kpi_counts.fetch(:today_compliments))) %>
+    <% if created_compliment %>
+      <span hidden data-turbo-temporary
+            data-compliment-feedback-target="success"
+            data-compliment-id="<%= created_compliment.id %>"
+            data-increment="<%= t("classrooms.student_card.compliment_increment", count: 1) %>"></span>
+    <% end %>
   <% end %>
 
   <%= turbo_stream.update dom_target(@classroom, @receiver, :compliment_actions) do %>
@@ -20,10 +27,10 @@
   <% end %>
 <% end %>
 
-<% if defined?(@created_compliment) && @created_compliment.present? %>
+<% if created_compliment %>
   <%= turbo_stream.update "modal", "" %>
   <%= turbo_stream.append "effects" do %>
     <div data-controller="highlight"
-         data-highlight-id-value="<%= dom_id(@created_compliment) %>"></div>
+         data-highlight-id-value="<%= dom_id(created_compliment) %>"></div>
   <% end %>
 <% end %>
