@@ -2,6 +2,7 @@ require 'rails_helper'
 
 RSpec.describe 'Compliments#create', type: :request do
   include ActiveSupport::Testing::TimeHelpers
+  include ActionView::RecordIdentifier
 
   describe 'POST /classrooms/:classroom_id/compliments' do
     let(:classroom) { create(:classroom) }
@@ -231,8 +232,12 @@ RSpec.describe 'Compliments#create', type: :request do
       expect(student.reload.points).to eq(0)
     end
 
-    it 'returns a turbo stream response on success' do
+    it 'updates the student card compliment count while preserving its held coupon count' do
       sign_in teacher
+      create(:user_coupon, user: student, classroom: classroom)
+      coupon_count_id = dom_target(classroom, student, :held_coupon_count)
+      get classroom_path(classroom)
+      expect(Nokogiri::HTML(response.body).at_css("##{coupon_count_id}").text.squish).to eq('쿠폰 1')
 
       travel_to Time.zone.local(2026, 4, 7, 10, 0, 0) do
         create(:compliment, classroom: classroom, giver: teacher, receiver: student, given_at: 1.day.ago)
@@ -247,9 +252,12 @@ RSpec.describe 'Compliments#create', type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.media_type).to eq('text/vnd.turbo-stream.html')
-      expect(response.body).to include('오늘 칭찬')
-      expect(response.body).not_to include('칭찬(포인트)')
-      expect(response.body).to match(%r{오늘 칭찬.*text-2xl[^>]*>1</div>}m)
+      streams = Nokogiri::HTML.fragment(response.body)
+      compliment_count_id = dom_target(classroom, student, :today_compliment_count)
+      expect(streams.at_css(%(turbo-stream[action="update"][target="#{compliment_count_id}"] template)).text.squish)
+        .to eq('칭찬 1')
+      expect(streams.at_css(%(turbo-stream[target="#{coupon_count_id}"]))).to be_nil
+      expect(streams.at_css(%(turbo-stream[target="#{dom_id(student)}"]))).to be_nil
     end
 
     it 'keeps general and custom compliment controls after turbo stream refresh' do
@@ -411,6 +419,8 @@ RSpec.describe 'Compliments#create', type: :request do
 
         expect(response).to have_http_status(:conflict)
         expect(response.media_type).to eq('text/vnd.turbo-stream.html')
+        expect(response.body).to include(%(target="#{dom_target(classroom, student, :today_compliment_count)}"))
+        expect(response.body).not_to include(%(target="#{dom_target(classroom, student, :held_coupon_count)}"))
         expect(student.reload.points).to eq(1)
       end
     end

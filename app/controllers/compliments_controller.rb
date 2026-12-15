@@ -24,12 +24,11 @@ class ComplimentsController < ApplicationController
     authorize @classroom, :show?
     authorize @classroom, :create_compliment?
 
-    @student_membership = @classroom.classroom_memberships.find_by!(
+    @receiver = @classroom.classroom_memberships.find_by!(
       user_id: compliment_params[:receiver_id],
       role: "student",
       status: "active"
-    )
-    @receiver = @student_membership.user
+    ).user
 
     now = Time.current
     @compliment_preset = find_compliment_preset
@@ -48,7 +47,6 @@ class ComplimentsController < ApplicationController
           include_recent_issued: false,
           recent_in_classroom: true
         )
-        load_today_compliment_count_for_receiver
         load_active_compliment_presets
         message = t("compliments.create.duplicate")
         return respond_to do |f|
@@ -81,7 +79,6 @@ class ComplimentsController < ApplicationController
       include_recent_issued: false,
       recent_in_classroom: true
     )
-    load_today_compliment_count_for_receiver
     load_active_compliment_presets
 
     respond_to do |f|
@@ -91,12 +88,15 @@ class ComplimentsController < ApplicationController
     end
 
   rescue ActiveRecord::RecordInvalid => e
-    load_user_show_data!(
-      user: @receiver,
-      classroom: @classroom,
-      include_recent_issued: false,
-      recent_in_classroom: true
-    ) if defined?(@receiver) && @receiver.present?
+    if @receiver.present?
+      load_user_show_data!(
+        user: @receiver,
+        classroom: @classroom,
+        include_recent_issued: false,
+        recent_in_classroom: true
+      )
+      load_active_compliment_presets
+    end
     message = t("compliments.create.failure", detail: e.message)
     respond_to do |f|
       f.html { redirect_back fallback_location: classroom_student_path(@classroom, @receiver),
@@ -131,13 +131,5 @@ class ComplimentsController < ApplicationController
     return nil if compliment_params[:compliment_preset_id].blank?
 
     active_compliment_presets.find(compliment_params[:compliment_preset_id])
-  end
-
-  def load_today_compliment_count_for_receiver
-    @today_compliment_count_for_receiver = Compliment.where(
-      classroom_id: @classroom.id,
-      receiver_id: @receiver.id,
-      given_at: Time.zone.today.all_day
-    ).count
   end
 end

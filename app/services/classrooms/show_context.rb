@@ -16,6 +16,20 @@ class Classrooms::ShowContext
       .preload(user: { avatar_attachment: :blob })
   end
 
+  def student_grid_locals(can_manage_classroom_members:, include_coupon_counts:)
+    {
+      classroom: @classroom,
+      student_memberships: student_memberships,
+      can_manage_classroom_members: can_manage_classroom_members,
+      can_create_compliment: @include_compliment_presets,
+      active_compliment_presets: active_compliment_presets,
+      pending_coupon_request_student_ids: pending_coupon_use_request_student_ids,
+      unread_student_message_student_ids: unread_student_message_student_ids,
+      today_compliment_counts_by_student_id: today_compliment_counts_by_student_id,
+      held_coupon_counts_by_student_id: include_coupon_counts ? held_coupon_counts_by_student_id : nil
+    }
+  end
+
   def students
     @students ||= User.where(id: student_memberships.map(&:user_id))
   end
@@ -82,6 +96,13 @@ class Classrooms::ShowContext
         given_at: Time.zone.today.all_day
       )
       .group(:receiver_id)
+      .count
+  end
+
+  def held_coupon_counts_by_student_id
+    @held_coupon_counts_by_student_id ||= @classroom.user_coupons.issued
+      .where(user_id: students.select(:id))
+      .group(:user_id)
       .count
   end
 end

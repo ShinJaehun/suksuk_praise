@@ -1,0 +1,33 @@
+<%= turbo_frame_tag "students_list_#{classroom.id}", class: "block" do %>
+  <% if student_memberships.any? %>
+    <div id="students_grid_<%= classroom.id %>"
+         class="grid grid-cols-1 gap-3 sm:grid-cols-2 min-[55rem]:grid-cols-3 lg:grid-cols-4 min-[77.5rem]:grid-cols-5 min-[93.75rem]:grid-cols-6">
+      <% student_memberships.each do |student_membership| %>
+        <% user = student_membership.user %>
+        <%= render "users/user",
+              user: user,
+              student_membership: student_membership,
+              classroom: classroom,
+              pending_coupon_request: pending_coupon_request_student_ids.include?(user.id),
+              unread_student_message: unread_student_message_student_ids.include?(user.id),
+              can_create_compliment: can_create_compliment,
+              active_compliment_presets: active_compliment_presets,
+              today_compliment_count: today_compliment_counts_by_student_id.fetch(user.id, 0),
+              held_coupon_count: held_coupon_counts_by_student_id&.fetch(user.id, 0) %>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center">
+      <h2 class="text-lg font-bold text-slate-900"><%= t("classrooms.show.students_empty") %></h2>
+      <% if can_manage_classroom_members %>
+        <p class="mt-2 text-sm text-slate-600"><%= t("classrooms.show.students_empty_hint") %></p>
+        <div class="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
+          <%= link_to t("classrooms.show.open_member_management"),
+                classroom_members_path(classroom, anchor: "student-management"),
+                data: { turbo_frame: "_top" },
+                class: "inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700" %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

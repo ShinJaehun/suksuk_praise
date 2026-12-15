@@ -8,6 +8,10 @@
          data-coupon-animation-image-url-value="<%= payload[:image_url] %>">
       <% if winner.present? %>
         <template data-coupon-animation-target="deferredStream">
+          <%= turbo_stream.update dom_target(@classroom, winner, :held_coupon_count) do %>
+            <%= t("classrooms.student_card.held_coupon_count_html", value: tag.strong(winner_coupons.size)) %>
+          <% end %>
+
           <%= turbo_stream.update dom_id(winner, :coupons) do %>
             <%= render partial: "user_coupons/list",
                        locals: { coupons: winner_coupons, user: winner, viewer: current_user } %>
@@ -42,6 +46,10 @@
 <% end %>
 
 <% if winner.present? && !@play_coupon_animation %>
+  <%= turbo_stream.update dom_target(@classroom, winner, :held_coupon_count) do %>
+    <%= t("classrooms.student_card.held_coupon_count_html", value: tag.strong(winner_coupons.size)) %>
+  <% end %>
+
   <%= turbo_stream.update dom_id(winner, :coupons) do %>
     <%= render partial: "user_coupons/list",
                locals: { coupons: winner_coupons, user: winner, viewer: current_user } %>

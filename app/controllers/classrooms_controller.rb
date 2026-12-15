@@ -63,16 +63,14 @@ class ClassroomsController < ApplicationController
       include_student_alerts: @can_manage_classroom,
       include_compliment_presets: can_create_compliment
     )
-    @student_memberships = context.student_memberships
-    @students = context.students
     @homeroom_teachers = context.homeroom_teachers
     @enabled_compliment_king_periods = context.enabled_compliment_king_periods
     @refreshable_compliment_king_periods = context.refreshable_compliment_king_periods
     @compliment_king_period_cards = context.compliment_king_period_cards
-    @student_ids_with_pending_coupon_use_requests = context.pending_coupon_use_request_student_ids
-    @student_ids_with_unread_student_messages = context.unread_student_message_student_ids
-    @active_compliment_presets = context.active_compliment_presets
-    @today_compliment_counts_by_student_id = context.today_compliment_counts_by_student_id
+    @student_grid_locals = context.student_grid_locals(
+      can_manage_classroom_members: @can_manage_classroom_members,
+      include_coupon_counts: policy(@classroom).view_student_data?
+    )
   end
 
   def new

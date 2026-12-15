@@ -124,8 +124,21 @@ RSpec.describe "Classrooms compliment kings", type: :request do
       expect(refresh_button_for(document, "daily")).to be_present
     end
 
-    it "shows today's compliment count on student cards instead of total points" do
+    it "shows today's compliments and held coupons for the current classroom on each student card" do
       student.update!(points: 9)
+      zero_student = create(:user, :student)
+      create(:classroom_membership, user: zero_student, classroom: classroom)
+      past_classroom = create(:classroom, school: classroom.school)
+      create(:classroom_membership, user: student, classroom: past_classroom, status: "inactive")
+
+      pending_coupon = create(:user_coupon, user: student, classroom: classroom)
+      create(:coupon_use_request, user_coupon: pending_coupon)
+      inactive_template = create(:coupon_template, active: false, weight: 0)
+      create(:user_coupon, user: student, classroom: classroom, coupon_template: inactive_template,
+        issued_at: Time.zone.local(2026, 4, 6, 10, 0, 0))
+      create(:user_coupon, user: student, classroom: classroom, status: :used,
+        issued_at: Time.zone.local(2026, 4, 5, 10, 0, 0))
+      create(:user_coupon, user: student, classroom: past_classroom)
 
       travel_to Time.zone.local(2026, 4, 7, 10, 0, 0) do
         create(:compliment, classroom: classroom, giver: teacher, receiver: student, given_at: 1.day.ago)
@@ -135,9 +148,30 @@ RSpec.describe "Classrooms compliment kings", type: :request do
       end
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("오늘 칭찬")
-      expect(response.body).not_to include("칭찬(포인트)")
-      expect(response.body).to match(/오늘 칭찬.*text-2xl[^>]*>1<\/div>/m)
+      document = Nokogiri::HTML(response.body)
+      expect(document.at_css("##{dom_target(classroom, student, :today_compliment_count)}").text.squish).to eq("칭찬 1")
+      expect(document.at_css("##{dom_target(classroom, student, :held_coupon_count)}").text.squish).to eq("쿠폰 2")
+      expect(document.at_css("##{dom_target(classroom, zero_student, :today_compliment_count)}").text.squish).to eq("칭찬 0")
+      expect(document.at_css("##{dom_target(classroom, zero_student, :held_coupon_count)}").text.squish).to eq("쿠폰 0")
+
+      student_card = document.at_css(%([data-student-card][data-student-id="#{student.id}"]))
+      expect(student_card.at_css(%(a[href="#{classroom_student_path(classroom, student)}"]))["data-turbo"]).to eq("false")
+      expect(student_card.at_css(%(form[action="#{classroom_compliments_path(classroom)}"] button)).text.squish)
+        .to eq(I18n.t("ui.buttons.compliment"))
+    end
+
+    it "keeps held coupon counts private from a school manager without a classroom assignment" do
+      manager = create(:user, :teacher)
+      create(:school_membership, :manager, school: classroom.school, user: manager)
+      create(:user_coupon, user: student, classroom: classroom)
+      sign_in manager
+
+      get classroom_path(classroom)
+
+      expect(response).to have_http_status(:ok)
+      document = Nokogiri::HTML(response.body)
+      expect(document.at_css("##{dom_target(classroom, student, :today_compliment_count)}")).to be_present
+      expect(document.at_css("##{dom_target(classroom, student, :held_coupon_count)}")).to be_nil
     end
 
     it "shows active students and hides inactive students on the classroom page" do

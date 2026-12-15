@@ -105,6 +105,10 @@ RSpec.describe 'Classroom students', type: :request do
     end
 
     it 'creates a student and classroom membership without email or password params with turbo stream' do
+      existing_student = create(:user, :student)
+      create(:classroom_membership, user: existing_student, classroom: classroom, student_number: 8)
+      create(:user_coupon, user: existing_student, classroom: classroom)
+
       expect do
         post classroom_students_path(classroom),
              params: {
@@ -124,6 +128,9 @@ RSpec.describe 'Classroom students', type: :request do
       expect(response.body).to include(%(target="students_list_#{classroom.id}"))
       expect(response.body).not_to include('target="student-management"')
       expect(response.body).to include('data-student-card', '1번')
+      grid = Nokogiri::HTML.fragment(response.body).at_css(%(turbo-stream[target="students_list_#{classroom.id}"]))
+      expect(grid.at_css("##{dom_target(classroom, existing_student, :held_coupon_count)}").text.squish).to eq('쿠폰 1')
+      expect(grid.at_css("##{dom_target(classroom, student, :held_coupon_count)}").text.squish).to eq('쿠폰 0')
       expect(classroom.classroom_memberships.exists?(user: student, role: 'student')).to eq(true)
       expect(classroom.classroom_memberships.find_by!(user: student).student_number).to eq(1)
       expect(student.email).to be_nil
@@ -715,6 +722,22 @@ RSpec.describe 'Classroom students', type: :request do
       expect(User.where(name: %w[첫째 둘째 셋째 넷째])).to all(
         satisfy { |student| student.authenticate_student_pin('2468') }
       )
+    end
+
+    it 'refreshes held coupon counts when bulk registration replaces the classroom grid' do
+      existing_student = create(:user, :student)
+      create(:classroom_membership, user: existing_student, classroom: classroom, student_number: 8)
+      create(:user_coupon, user: existing_student, classroom: classroom)
+
+      post bulk_create_classroom_students_path(classroom),
+           params: { student_pin: '2468', students: draft_params },
+           headers: turbo_headers
+
+      expect(response).to have_http_status(:ok)
+      grid = Nokogiri::HTML.fragment(response.body).at_css(%(turbo-stream[action="replace"][target="students_list_#{classroom.id}"]))
+      expect(grid.at_css("##{dom_target(classroom, existing_student, :held_coupon_count)}").text.squish).to eq('쿠폰 1')
+      new_student = classroom.students.find_by!(name: '김학생')
+      expect(grid.at_css("##{dom_target(classroom, new_student, :held_coupon_count)}").text.squish).to eq('쿠폰 0')
     end
 
     it 'rejects each invalid roster field and preserves the submitted row' do
