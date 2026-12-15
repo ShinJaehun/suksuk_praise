@@ -3,18 +3,15 @@
     <%= render partial: "users/kpi_chips",
       locals: { user: @receiver, kpi_counts: @kpi_counts } %>
   <% end %>
-<% end %>
 
-<%# 교실 화면 학생 카드 즉시 갱신 %>
-<%= turbo_stream.replace dom_id(@receiver) do %>
-  <%= render partial: "users/user",
-    locals: {
-      user: @receiver,
-      student_membership: @student_membership,
-      classroom: @classroom,
-      today_compliment_count: @today_compliment_count_for_receiver,
-      active_compliment_presets: @active_compliment_presets
-    } %>
+  <%= turbo_stream.update dom_target(@classroom, @receiver, :today_compliment_count) do %>
+    <%= t("classrooms.student_card.compliment_count_html", value: tag.strong(@kpi_counts.fetch(:today_compliments))) %>
+  <% end %>
+
+  <%= turbo_stream.update dom_target(@classroom, @receiver, :compliment_actions) do %>
+    <%= render "users/student_card_compliment_actions",
+          classroom: @classroom, user: @receiver, active_compliment_presets: @active_compliment_presets %>
+  <% end %>
 <% end %>
 
 <% if defined?(@compliments) %>

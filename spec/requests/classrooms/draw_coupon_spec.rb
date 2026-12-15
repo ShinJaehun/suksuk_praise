@@ -86,6 +86,7 @@ RSpec.describe "Classrooms#draw_coupon", type: :request do
 
     it "returns a turbo stream with the draw animation and deferred coupon area updates" do
       create(:classroom_membership, user: teacher, classroom: classroom, role: "teacher")
+      create(:user_coupon, user: student, classroom: classroom, coupon_template: template)
       sign_in teacher
 
       post draw_coupon_classroom_path(classroom),
@@ -105,6 +106,12 @@ RSpec.describe "Classrooms#draw_coupon", type: :request do
       expect(response.body).to include(dom_id(student, :recent_issued_coupons))
       expect(top_level_update_targets).not_to include(dom_id(student, :coupons))
       expect(top_level_update_targets).not_to include(dom_id(student, :recent_issued_coupons))
+
+      count_id = dom_target(classroom, student, :held_coupon_count)
+      deferred_streams = fragment.at_css('template[data-coupon-animation-target="deferredStream"]')
+      expect(deferred_streams.at_css(%(turbo-stream[action="update"][target="#{count_id}"] template)).text.squish)
+        .to eq("쿠폰 2")
+      expect(top_level_update_targets).not_to include(count_id)
     end
 
     it "broadcasts the issued coupon list to the student's coupon stream" do

@@ -1,0 +1,14 @@
+<div class="classroom-student-actions flex flex-col gap-2 sm:flex-row">
+  <%= button_to t("ui.buttons.compliment"),
+        classroom_compliments_path(classroom),
+        method: :post,
+        params: { compliment: { receiver_id: user.id } },
+        form: { class: "w-full", data: { turbo_submits_with: t("ui.processing") } },
+        class: "inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-amber-300 px-2 py-1 text-sm font-semibold text-amber-950 hover:bg-amber-400" %>
+  <% if active_compliment_presets.present? %>
+    <%= link_to t("ui.buttons.custom_compliment"),
+          new_classroom_compliment_path(classroom, compliment: { receiver_id: user.id }),
+          data: { turbo_frame: "modal" },
+          class: "inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-amber-300 bg-white px-2 py-1 text-sm font-semibold text-amber-800 hover:bg-amber-50" %>
+  <% end %>
+</div>

@@ -81,6 +81,8 @@
 - teacher/admin은 학생의 출석번호, name, gender, avatar_key, PIN 등을 관리한다. 학생 `User`에는 email과 Devise password를 저장하지 않는다.
 - teacher/admin은 구성원 관리 화면에서 현재 교실의 active 학생 PIN을 한 번에 재설정할 수 있다. inactive 학생 PIN은 일괄 재설정 대상에서 제외하며 기존 PIN 값은 화면에 표시하지 않는다.
 - `/classrooms` 교실 카드의 학생 수와 학생 avatar preview는 active student membership 기준이다.
+- 교실 상세는 최대 `112rem` 너비를 사용하며 데스크톱 학생 카드를 viewport 너비에 따라 4~6열로 배치한다. 카드 내부 여백과 아바타는 viewport가 너비 `106.25rem`, 높이 `60rem`에 모두 도달할 때 늘린다.
+- 교실 상세와 학생 개별·일괄 등록 Turbo 응답은 같은 학생 목록 partial을 사용한다. `Classrooms::ShowContext`는 active 학생의 오늘 칭찬과 보유 쿠폰을 각각 학생 ID로 그룹 집계한다. 칭찬 Turbo 응답은 카드의 칭찬 수와 버튼 영역을 갱신한다.
 - 여러 학생 등록은 학생 수와 공통 PIN으로 명단 draft를 만들고 각 행에서 출석번호, 이름, 성별, 기본 썸네일을 입력한다. 기존 active 학생과 새 draft를 합산해 최대 30명까지 허용한다.
 - `ClassroomStudents::BulkRegistration`은 교실의 최대 active 학생 출석번호 다음부터 초기 draft 번호를 채운다. 미리보기는 기존 최대 번호와 구성원의 사용 중인 썸네일을 Stimulus에 전달한다. 행 추가는 현재 draft의 번호까지 고려하며, 성별을 선택하거나 바꾼 행의 썸네일만 무작위로 배정한다. 썸네일 중복 회피에는 비활성 구성원과 다른 draft 행도 포함하고 미사용 썸네일이 없으면 성별 pool 전체에서 선택한다.
 - 여러 학생 등록 검증 실패 시 HTML과 Turbo 미리보기에서 제출한 입력과 썸네일을 유지한다.

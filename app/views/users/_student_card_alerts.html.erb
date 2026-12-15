@@ -1,6 +1,6 @@
 <%# locals: (user:, pending_coupon_request: false, unread_student_message: false, coupon_alert_path: nil, message_alert_path: nil) %>
 <span id="<%= dom_id(user, :student_card_alerts) %>"
-      class="inline-flex items-center gap-1"
+      class="flex flex-wrap items-center gap-1"
       data-student-card-alert-reconciliation-student-id="<%= user.id %>">
   <span data-alert-kind="coupon" class="<%= "hidden" unless pending_coupon_request %>">
     <%= link_to coupon_alert_path || "#",

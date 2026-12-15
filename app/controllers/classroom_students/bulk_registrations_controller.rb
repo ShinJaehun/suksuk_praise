@@ -103,11 +103,13 @@ class ClassroomStudents::BulkRegistrationsController < ApplicationController
   end
 
   def load_classroom_student_grid!
-    @student_memberships = @classroom.classroom_memberships
-      .student
-      .active
-      .in_roster_order
-      .preload(:user)
+    context = Classrooms::ShowContext.new(
+      classroom: @classroom,
+      current_user: current_user,
+      include_student_alerts: true,
+      include_compliment_presets: true
+    )
+    @student_grid_locals = context.student_grid_locals(can_manage_classroom_members: true, include_coupon_counts: true)
   end
 
   def render_bulk_setup(error_message: nil, status: :ok)
