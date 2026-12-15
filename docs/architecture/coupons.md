@@ -198,7 +198,8 @@ end
 
 - 칭찬왕 쿠폰 발급은 `CouponDraw::Issue`가 담당한다.
 - teacher/admin이 쿠폰을 뽑으면 서버에서는 `draw_coupon` 요청 시점에 쿠폰을 즉시 발급한다.
-- Turbo 응답에는 쿠폰 뽑기 overlay와 delayed reveal용 stream이 포함된다.
+- 발급 성공 Turbo 응답을 받으면 쿠폰 뽑기 overlay가 열리고, 애니메이션이 끝나거나 진행 중 화면을 클릭하면 결과 쿠폰이 표시된다.
+- 결과 쿠폰이 표시된 상태에서 화면을 클릭하면 overlay가 닫힌다.
 - overlay가 열려 있는 동안 teacher/admin 화면 뒤의 쿠폰 목록, 최근 발급, KPI는 즉시 갱신하지 않는다.
 - overlay close 후 delayed reveal이 teacher/admin 화면을 갱신한다.
 - 발급 transaction과 classroom lock이 끝나면 서버가 `student_coupons` stream으로 새 쿠폰 목록 갱신을 시도한다.

@@ -49,16 +49,23 @@ export default class extends Controller {
   }
 
   showDrawSequence() {
+    this.drawRevealed = false
     this.timers = []
     this.buildOverlay()
     this.showOverlay()
     this.phaseOne()
 
     this.timers.push(setTimeout(() => this.phaseTwo(), 900))
-    this.timers.push(setTimeout(() => {
-      this.revealCard("축하합니다")
-      this.emitParticles()
-    }, 1700))
+    this.timers.push(setTimeout(() => this.finishDraw({ showParticles: true }), 1700))
+  }
+
+  finishDraw({ showParticles = false } = {}) {
+    if (this.drawRevealed) return
+
+    this.drawRevealed = true
+    this.clearAnimationTimers()
+    this.revealCard("축하합니다")
+    if (showParticles) this.emitParticles()
   }
 
   showUseSequence() {
@@ -98,6 +105,15 @@ export default class extends Controller {
   showOverlay() {
     this.overlay.classList.remove("hidden")
     this.overlay.setAttribute("aria-hidden", "false")
+  }
+
+  handleOverlayClick() {
+    if (this.animationType() === "draw" && !this.drawRevealed) {
+      this.finishDraw()
+      return
+    }
+
+    this.close()
   }
 
   close() {
@@ -170,7 +186,7 @@ export default class extends Controller {
     this.imageEl = wrapper.querySelector("[data-coupon-animation-role='image']")
     this.nameEl = wrapper.querySelector("[data-coupon-animation-role='name']")
 
-    this.onOverlayClick = () => this.close()
+    this.onOverlayClick = () => this.handleOverlayClick()
     this.overlay.addEventListener("click", this.onOverlayClick)
   }
 
@@ -297,11 +313,15 @@ export default class extends Controller {
     effects.appendChild(trigger)
   }
 
+  clearAnimationTimers() {
+    this.timers?.forEach((id) => clearTimeout(id))
+    this.timers = []
+  }
+
   teardown() {
     clearTimeout(this.highlightRetryTimer)
     clearTimeout(this.highlightCleanupTimer)
-    if (this.timers) this.timers.forEach((id) => clearTimeout(id))
-    this.timers = []
+    this.clearAnimationTimers()
     this.targetCard?.classList.remove("ring-2", "ring-amber-400", "bg-amber-50")
 
     if (this.overlay) {
