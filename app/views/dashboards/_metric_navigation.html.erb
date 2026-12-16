@@ -1,0 +1,14 @@
+<%# locals: (links:, label:) %>
+<nav class="flex flex-wrap gap-2" aria-label="<%= label %>">
+  <% links.each do |link| %>
+    <%= link_to link[:label], link[:path],
+          aria: { current: ("page" if link[:active]) },
+          class: class_names(
+            "rounded-full px-3 py-1.5 text-sm font-semibold",
+            "bg-blue-600 text-white" => link[:active] && link[:key] == "compliments",
+            "bg-emerald-600 text-white" => link[:active] && link[:key] == "issued",
+            "bg-violet-600 text-white" => link[:active] && link[:key] == "used",
+            "bg-slate-100 text-slate-700 hover:bg-slate-200" => !link[:active]
+          ) %>
+  <% end %>
+</nav>

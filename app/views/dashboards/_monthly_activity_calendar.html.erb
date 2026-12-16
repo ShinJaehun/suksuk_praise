@@ -1,0 +1,49 @@
+<% bubble_color = class_names(
+  "fill-blue-500" => @metric == "compliments",
+  "fill-emerald-500" => @metric == "issued",
+  "fill-violet-500" => @metric == "used"
+) %>
+
+<table class="activity-calendar" data-calendar-metric="<%= @metric %>">
+  <caption class="sr-only">
+    <%= t("schools.calendar.month_title", year: @period_start.year, month: @period_start.month) %>
+  </caption>
+  <thead>
+    <tr>
+      <% t("schools.calendar.weekdays").each do |weekday| %>
+        <th scope="col"><%= weekday %></th>
+      <% end %>
+    </tr>
+  </thead>
+  <tbody>
+    <% @calendar_weeks.each do |week| %>
+      <tr>
+        <% week.each do |date| %>
+          <% day = activity_calendar_day(date) %>
+          <%= tag.td class: day[:classes], data: { calendar_date: date.iso8601, activity_count: day[:count] } do %>
+            <span class="sr-only"><%= day[:label] %></span>
+            <div class="activity-calendar__day-content" aria-hidden="true">
+              <div class="activity-calendar__visual">
+                <% if day[:radius] %>
+                  <svg class="activity-calendar__bubble" viewBox="0 0 100 100" focusable="false">
+                    <circle class="<%= bubble_color %>" cx="50" cy="50" r="<%= day[:radius] %>" />
+                  </svg>
+                <% end %>
+                <span class="<%= class_names("activity-calendar__date", "activity-calendar__date--in-bubble" => day[:radius]) %>"><%= date.day %></span>
+              </div>
+              <% if day[:radius] %>
+                <div class="activity-calendar__count"><%= day[:count_text] %></div>
+              <% end %>
+              <% day[:public_holidays].each do |holiday| %>
+                <div class="activity-calendar__holiday"><%= holiday.name %></div>
+              <% end %>
+              <% day[:closures].each do |closure| %>
+                <div class="activity-calendar__closure"><%= closure.name %></div>
+              <% end %>
+            </div>
+          <% end %>
+        <% end %>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

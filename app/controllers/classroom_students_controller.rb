@@ -1,6 +1,6 @@
 class ClassroomStudentsController < ApplicationController
   include UserShowDataLoader
-  include StudentWeeklyDashboardLoader
+  include StudentDashboardLoader
   include ActionView::RecordIdentifier
 
   helper_method :return_to_context,
@@ -117,7 +117,9 @@ class ClassroomStudentsController < ApplicationController
       include_recent_issued: false,
       recent_in_classroom: true
     )
-    load_student_weekly_dashboard!(student: @student, classroom: @classroom)
+    load_student_activity_dashboard!(student: @student, classroom: @classroom) do |**options|
+      dashboard_classroom_student_path(@classroom, @student, **options)
+    end
   end
 
   def coupon_assignment

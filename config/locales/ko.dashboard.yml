@@ -11,8 +11,38 @@ ko:
       choose_classroom: "학급을 선택해 주세요"
       select_school: "선택"
       apply: "조회"
-      week: "이번 주"
-      month: "이번 달"
+      week: "주간"
+      month: "월간"
+    period_navigation:
+      label: "조회 기간 이동"
+      week:
+        previous: "이전 주"
+        current: "이번 주"
+        next: "다음 주"
+      month:
+        previous: "이전 달"
+        current: "이번 달"
+        next: "다음 달"
+    calendar:
+      activity: "%{metric} %{count_text}"
+      metric_navigation: "달력 지표 선택"
+    student:
+      period_selection: "조회 기간 선택"
+      week_navigation:
+        label: "주간 이동"
+        previous: "이전 주 보기"
+        next: "다음 주 보기"
+      summary:
+        total_praise: "지금까지 받은 칭찬"
+        held_coupons: "보유 쿠폰"
+        weekly:
+          praise: "일주일 동안 받은 칭찬"
+          issued: "일주일 동안 받은 쿠폰"
+          used: "일주일 동안 사용한 쿠폰"
+        monthly:
+          praise: "한 달 동안 받은 칭찬"
+          issued: "한 달 동안 받은 쿠폰"
+          used: "한 달 동안 사용한 쿠폰"
     prompts:
       choose_school_and_classroom: "분석할 학교와 학급을 선택해 주세요."
       choose_classroom: "분석할 학급을 선택해 주세요."
@@ -31,6 +61,11 @@ ko:
       compliments: "%{count}회"
       issued: "%{count}장"
       used: "%{count}장"
+
+  date:
+    formats:
+      dashboard_with_year: "%Y년 %-m월 %-d일"
+      student_dashboard: "%Y.%m.%d"
 
   reports:
     title: "리포트"

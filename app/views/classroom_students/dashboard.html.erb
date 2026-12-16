@@ -11,15 +11,5 @@
         can_manage_own_student_pin: @can_manage_own_student_pin,
         student_active: @student_active_in_classroom %>
 
-  <%= render "dashboards/student_weekly_activity",
-        previous_week_path: dashboard_classroom_student_path(
-          @classroom,
-          @user,
-          week_offset: @week_offset - 1
-        ),
-        next_week_path: dashboard_classroom_student_path(
-          @classroom,
-          @user,
-          week_offset: @week_offset + 1
-        ) %>
+  <%= render "dashboards/student_activity" %>
 </section>
