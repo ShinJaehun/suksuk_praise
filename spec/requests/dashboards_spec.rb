@@ -160,35 +160,109 @@ RSpec.describe 'Dashboards', type: :request do
       travel_to Time.zone.local(2026, 7, 15, 10) do
         get dashboard_path
         expect(response.body).to include('7월 13일 ~ 7월 15일')
+        document = Nokogiri::HTML(response.body)
+        expect(document.at_css('#period option[selected]').text).to eq('주간')
+        expect(document.at_css('[data-calendar-metric]')).to be_nil
 
         get dashboard_path, params: { period: 'month' }
         expect(response.body).to include('7월 1일 ~ 7월 15일')
+        document = Nokogiri::HTML(response.body)
+        expect(document.at_css('#period option[selected]').text).to eq('월간')
+        expect(document.at_css('[data-calendar-metric]')).to be_nil
+        expect(document.at_css('[data-chart-metric="compliments"]')).to be_present
       end
     end
 
-    it 'preserves school, classroom, and period in admin metric links' do
+    it 'moves across the year boundary and includes Sunday in a past week' do
+      classroom = create(:classroom)
+      create(:classroom_membership, classroom: classroom, user: teacher, role: 'teacher')
+      create(:classroom_membership, classroom: classroom, user: student, role: 'student')
+      create(:compliment, classroom: classroom, receiver: student, given_at: Time.zone.local(2026, 1, 4, 23, 59))
+      create(:compliment, classroom: classroom, receiver: student, given_at: Time.zone.local(2026, 1, 5, 0))
+      sign_in teacher
+
+      travel_to Time.zone.local(2026, 1, 5, 10) do
+        get dashboard_path
+        navigation = Nokogiri::HTML(response.body).at_css('nav[aria-label="조회 기간 이동"]')
+        expect(navigation.css('button[disabled]').map(&:text)).to include('다음 주')
+
+        get navigation.css('a').find { |link| link.text == '이전 주' }['href']
+        expect(response.body).to include('2025년 12월 29일 ~ 2026년 1월 4일')
+        document = Nokogiri::HTML(response.body)
+        expect(document.at_css('[data-summary="compliments"]')['data-count']).to eq('1')
+
+        next_week = document.css('nav[aria-label="조회 기간 이동"] a').find { |link| link.text == '다음 주' }
+        get next_week['href']
+        expect(response.body).to include('1월 5일 ~ 1월 5일')
+
+        get dashboard_path, params: { period: 'month', period_offset: -1 }
+        expect(response.body).to include('2025년 12월 1일 ~ 2025년 12월 31일')
+      end
+    end
+
+    it 'handles future, malformed, and excessive period offsets' do
+      classroom = create(:classroom)
+      create(:classroom_membership, classroom: classroom, user: teacher, role: 'teacher')
+      sign_in teacher
+
+      travel_to Time.zone.local(2026, 7, 15, 10) do
+        [ '1', '-2.5', [ '-1' ], '-121', "-#{'9' * 500}" ].each do |offset|
+          get dashboard_path, params: { period: 'month', period_offset: offset }
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include('7월 1일 ~ 7월 15일')
+        end
+
+        get dashboard_path, params: { period: 'month', period_offset: '-120' }
+        expect(response.body).to include('2016년 7월 1일 ~ 2016년 7월 31일')
+        navigation = Nokogiri::HTML(response.body).at_css('nav[aria-label="조회 기간 이동"]')
+        expect(navigation.at_css('button[disabled]').text).to eq('이전 달')
+      end
+    end
+
+    it 'preserves school, classroom, period, and metric in admin navigation' do
       school = create(:school)
       classroom = create(:classroom, school: school)
       student = create(:user, :student)
       create(:classroom_membership, classroom: classroom, user: student, role: 'student')
       sign_in admin
 
-      get dashboard_path, params: {
+      filters = {
         school_id: school.id,
         classroom_id: classroom.id,
-        period: 'month',
-        metric: 'used'
+        period: 'month'
       }
+      travel_to Time.zone.local(2024, 3, 31, 10) do
+        get dashboard_path, params: filters.merge(metric: 'used')
+        document = Nokogiri::HTML(response.body)
+        previous_month = document.css('nav[aria-label="조회 기간 이동"] a').find { |link| link.text == '이전 달' }
+        expect(previous_month['href']).to eq(dashboard_path(**filters, metric: 'used', period_offset: -1))
 
-      document = Nokogiri::HTML(response.body)
-      active_link = document.at_css('a[aria-current="page"]')
-      expect(active_link.text).to eq('쿠폰 사용')
-      expect(active_link['href']).to include(
-        "school_id=#{school.id}",
-        "classroom_id=#{classroom.id}",
-        'period=month',
-        'metric=used'
-      )
+        get previous_month['href']
+        expect(response.body).to include('2월 1일 ~ 2월 29일')
+        document = Nokogiri::HTML(response.body)
+        expect(document.at_css('[data-calendar-metric]')).to be_nil
+        expect(document.at_css('[data-chart-metric="used"]')).to be_present
+        expect(document.at_css('a[aria-current="page"]').text).to eq('쿠폰 사용')
+        expect(document.at_css('#dashboard-analysis-filter [name="period_offset"]')).to be_nil
+
+        issued_link = document.at_css('a[href*="metric=issued"]')
+        expect(issued_link['href']).to eq(dashboard_path(**filters, metric: 'issued', period_offset: -1))
+        get issued_link['href']
+        document = Nokogiri::HTML(response.body)
+        expect(document.at_css('[data-chart-metric="issued"]')).to be_present
+
+        navigation = document.at_css('nav[aria-label="조회 기간 이동"]')
+        next_month = navigation.css('a').find { |link| link.text == '다음 달' }
+        current_month = navigation.css('a').find { |link| link.text == '이번 달' }
+        expect(current_month['href']).to eq(dashboard_path(**filters, metric: 'issued', period_offset: 0))
+
+        get next_month['href']
+        expect(response.body).to include('3월 1일 ~ 3월 31일')
+        expect(Nokogiri::HTML(response.body).at_css('[data-chart-metric="issued"]')).to be_present
+
+        get dashboard_path, params: filters.merge(metric: 'issued')
+        expect(response.body).to include('3월 1일 ~ 3월 31일')
+      end
     end
 
     it "shows the student's weekday activity for the active session classroom" do

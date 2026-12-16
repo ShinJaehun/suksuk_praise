@@ -1,0 +1,11 @@
+<%# locals: (links:) %>
+<nav class="flex flex-wrap gap-2" aria-label="<%= t("dashboard.period_navigation.label") %>">
+  <% button_class = "rounded-lg border px-3 py-1.5 text-sm font-semibold" %>
+  <% links.each do |link| %>
+    <% if link[:path] %>
+      <%= link_to link[:label], link[:path], class: "#{button_class} border-slate-300 text-slate-700 hover:bg-slate-50" %>
+    <% else %>
+      <button type="button" disabled class="<%= button_class %> border-slate-200 text-slate-400"><%= link[:label] %></button>
+    <% end %>
+  <% end %>
+</nav>

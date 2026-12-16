@@ -1,8 +1,9 @@
 class DashboardsController < ApplicationController
-  include StudentWeeklyDashboardLoader
+  include StudentDashboardLoader
 
   PERIODS = %w[week month].freeze
   METRICS = %w[compliments issued used].freeze
+  MIN_PERIOD_OFFSET = -120
 
   before_action :authenticate_user!
   skip_after_action :verify_authorized
@@ -33,13 +34,16 @@ class DashboardsController < ApplicationController
     end
 
     @classroom = membership.classroom
-    load_student_weekly_dashboard!(student: current_user, classroom: @classroom)
+    load_student_activity_dashboard!(student: current_user, classroom: @classroom) do |**options|
+      dashboard_path(**options)
+    end
   end
 
   def load_classroom_analytics_dashboard
     @show_school_filter = current_user.admin?
     @period = params[:period].presence_in(PERIODS) || "week"
     @metric = params[:metric].presence_in(METRICS) || "compliments"
+    @period_offset = period_offset
     set_period_range
     @period_options = PERIODS.map { |period| [ t("dashboard.filters.#{period}"), period ] }
 
@@ -68,11 +72,13 @@ class DashboardsController < ApplicationController
     )
     @student_rows = result.student_rows
     @summary = result.summary
+    set_period_links
+
     @metric_links = METRICS.map do |metric|
       {
         key: metric,
         label: t("dashboard.comparison.#{metric}"),
-        path: dashboard_path(metric_link_params(metric)),
+        path: dashboard_path(dashboard_link_params(metric: metric)),
         active: metric == @metric
       }
     end
@@ -98,8 +104,36 @@ class DashboardsController < ApplicationController
 
   def set_period_range
     today = Time.zone.today
-    @period_start = @period == "month" ? today.beginning_of_month : today.beginning_of_week(:monday)
-    @period_end = today
+    if @period == "month"
+      @period_start = today.beginning_of_month.advance(months: @period_offset)
+      last_date = @period_start.end_of_month
+    else
+      @period_start = today.beginning_of_week(:monday).advance(weeks: @period_offset)
+      last_date = @period_start.end_of_week(:monday)
+    end
+    @period_end = [ last_date, today ].min
+    @period_date_format = @period_start.year == today.year ? :dashboard : :dashboard_with_year
+  end
+
+  def period_offset
+    value = params[:period_offset]
+    return 0 unless value.is_a?(String) && value.match?(/\A-?\d{1,3}\z/)
+
+    offset = value.to_i
+    offset.between?(MIN_PERIOD_OFFSET, 0) ? offset : 0
+  end
+
+  def set_period_links
+    @period_links = [
+      [ "previous", @period_offset - 1, @period_offset > MIN_PERIOD_OFFSET ],
+      [ "current", 0, @period_offset.negative? ],
+      [ "next", @period_offset + 1, @period_offset.negative? ]
+    ].map do |kind, offset, available|
+      {
+        label: t("dashboard.period_navigation.#{@period}.#{kind}"),
+        path: (dashboard_path(dashboard_link_params(period_offset: offset)) if available)
+      }
+    end
   end
 
   def set_selection_prompt
@@ -114,11 +148,12 @@ class DashboardsController < ApplicationController
     end
   end
 
-  def metric_link_params(metric)
+  def dashboard_link_params(metric: @metric, period_offset: @period_offset)
     {
       school_id: @selected_school&.id,
       classroom_id: @selected_classroom.id,
       period: @period,
+      period_offset: period_offset,
       metric: metric
     }.compact
   end

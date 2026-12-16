@@ -1,0 +1,90 @@
+.activity-calendar {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  color: #334155;
+  text-align: center;
+}
+
+.activity-calendar th {
+  padding: 0.25rem 0 0.5rem;
+  color: #475569;
+  font-size: 0.75rem;
+}
+
+.activity-calendar th:last-child,
+.activity-calendar__day--saturday {
+  color: #0369a1;
+}
+
+.activity-calendar th:first-child,
+.activity-calendar__day--holiday,
+.activity-calendar__holiday {
+  color: #be123c;
+}
+
+.activity-calendar__day {
+  border-top: 1px solid #e2e8f0;
+  padding: 0.25rem 0.125rem 0.5rem;
+  vertical-align: top;
+}
+
+.activity-calendar__day--muted .activity-calendar__day-content {
+  opacity: 0.7;
+}
+
+.activity-calendar__visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(2rem, 10vw, 4.5rem);
+}
+
+.activity-calendar__bubble {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.activity-calendar__date {
+  position: relative;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-calendar__date--in-bubble {
+  color: white;
+  text-shadow: 0 0 2px #0f172a, 0 1px 2px #0f172a;
+}
+
+.activity-calendar__day--today .activity-calendar__date {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.activity-calendar__count,
+.activity-calendar__holiday,
+.activity-calendar__closure {
+  margin-top: 0.125rem;
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.activity-calendar__count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-calendar__closure {
+  color: #047857;
+}
+
+@media (min-width: 640px) {
+  .activity-calendar__date {
+    font-size: 0.875rem;
+  }
+}

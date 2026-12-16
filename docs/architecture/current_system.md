@@ -201,7 +201,7 @@
 
 - 교실 범위 학생 화면은 하나의 긴 화면이 아니라 별도 route/page 구조로 나뉜다.
 - 기본 학생 상세 페이지 `GET /classrooms/:classroom_id/students/:id`는 쿠폰 관리 화면이다. 학생 정보 카드와 KPI, 보유 쿠폰, pending 쿠폰 사용 요청 및 teacher/admin의 승인 흐름을 보여준다.
-- 특정 학생 한눈에 보기 `GET /classrooms/:classroom_id/students/:id/dashboard`는 URL의 classroom과 student를 기준으로 선택한 주의 활동을 보여준다.
+- 특정 학생 한눈에 보기 `GET /classrooms/:classroom_id/students/:id/dashboard`는 URL의 classroom과 student를 기준으로 주간·월간 활동을 보여준다.
 - 학생 활동 기록 `GET /classrooms/:classroom_id/students/:id/activity`는 최근 발급 쿠폰과 칭찬 타임라인을 보여준다.
 - 학생 메시지 `GET /classrooms/:classroom_id/students/:student_id/messages`는 메시지 작성 폼과 기존 thread를 보여주며 기존 POST 메시지 흐름을 유지한다.
 - 네 페이지는 학생 avatar, 이름, 반 이름, KPI badge와 하위 페이지 이동 nav pills를 포함한 공통 학생 정보 카드를 사용한다.
@@ -215,19 +215,15 @@
 
 - `GET /dashboard`는 admin, 학교 manager, 일반 teacher가 공통으로 사용하는 한 학급 분석 화면이다.
 - 역할별 차이는 `ClassroomPolicy::Scope`에 따라 선택 가능한 학교·학급 범위뿐이다. global admin은 학교와 학급을 순서대로 선택하고, 학교 manager는 자기 학교 전체 학급을, 일반 teacher는 담당 학급만 선택한다.
-- 선택한 학급의 이번 주(월요일부터 오늘) 또는 이번 달(1일부터 오늘) 받은 칭찬, 쿠폰 발급, 쿠폰 사용 현황을 요약 카드와 학생별 썸네일·가로 막대그래프로 표시한다.
-- 분석 대상은 현재 active student membership이며 구성원 관리 순서인 membership 생성 시각과 id 순서를 유지한다. 칭찬은 `Compliment.given_at`, 쿠폰 발급·사용은 `CouponEvent.created_at`을 기준으로 집계한다.
+- 학급 전체 조회는 [학급 전체 한눈에 보기 명세](../specs/classroom_dashboard.md)를 따른다. `DashboardsController`가 `period_offset`을 검증하고 주간·월간 범위와 이동 링크를 준비한다.
+- `Dashboard::ClassroomAnalytics`는 현재 활성 학생을 membership 생성 시각과 id 순서로 조회하며, 두 기간 모두 요약과 학생별 막대그래프에 사용할 학생별 활동을 집계한다.
 - 대화, unread 메시지와 메시지 알림은 dashboard 범위에 포함하지 않는다.
-- student dashboard는 PIN 로그인 세션의 active classroom membership을 기준으로 현재 교실의 활동을 표시한다.
-- student dashboard는 `week_offset` query parameter로 이전 주와 다음 주를 이동하며, 선택한 주의 월요일부터 금요일까지를 집계 범위로 사용한다.
-- student dashboard 상단에는 현재 교실에서 지금까지 받은 칭찬, 선택한 주에 받은 칭찬, 현재 보유 쿠폰, 선택한 주에 발급받은 쿠폰과 사용한 쿠폰 수를 5칸 summary panel로 표시한다.
+- [학생 개인 한눈에 보기](../specs/student_dashboard.md)는 PIN 세션의 활성 학급을 사용하는 `/dashboard`와 URL의 학급·학생을 사용하는 `/classrooms/:classroom_id/students/:id/dashboard`에서 제공한다. 두 경로는 `StudentDashboardLoader`와 `dashboards/_student_activity`를 공유한다.
+- 로더는 기간 내 시각을 지표별로 일괄 조회하고 Rails `Time.zone` 날짜로 그룹화한다. 주간 그래프와 월간 달력의 값, 기간별 요약은 이 결과를 사용한다.
+- 월간 버블 달력은 `SchoolCalendar`의 일요일 시작 날짜 배치와 공휴일·학교 휴업일 일괄 조회를 학교 편집 달력과 공유한다.
 - 선택한 주의 날짜별 칭찬 수는 자동 조정되는 y축 눈금과 곡선형 SVG 그래프로 표시한다.
 - 선택한 주에 쿠폰을 발급받은 날은 `🎁`, 쿠폰을 사용한 날은 `✅` marker를 해당 날짜의 그래프 점 근처에 표시한다.
 - 선택한 주에 칭찬과 쿠폰 발급/사용 활동이 모두 없으면 데이터 선, 점, marker, y축 숫자를 표시하지 않고 요일과 날짜가 있는 빈 그래프 배경을 유지한다.
-- student dashboard의 주간 집계에서는 다른 교실, 다른 학생, 주말 활동을 제외한다.
-- 기존 학생 로그인용 `GET /dashboard`는 유지된다.
-- 특정 학생 한눈에 보기 `GET /classrooms/:classroom_id/students/:id/dashboard`는 기존 student dashboard와 같은 주간 집계와 화면을 재사용하되, `current_user`가 아니라 URL의 classroom과 student를 집계 대상으로 사용한다.
-- 특정 학생 한눈에 보기도 `week_offset`, 월요일부터 금요일까지의 집계, 5칸 summary panel, 자동 y축 눈금, 곡선형 SVG 그래프, 쿠폰 발급/사용 marker와 활동 없는 주 표시를 지원한다.
 
 ## 테스트 상태
 

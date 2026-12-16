@@ -1,4 +1,10 @@
 class SchoolCalendar
+  def self.month_weeks(month)
+    starts_on = month.beginning_of_month.beginning_of_week(:sunday)
+    ends_on = month.end_of_month.end_of_week(:sunday)
+    (starts_on..ends_on).each_slice(7).to_a
+  end
+
   def initialize(school)
     @school = school
   end
@@ -17,6 +23,22 @@ class SchoolCalendar
   def last_school_day_of_month(value)
     date = normalize_date(value)
     last_school_day_in(date.beginning_of_month..date.end_of_month)
+  end
+
+  def public_holidays_by_date(range)
+    PublicHoliday.where(date: range).order(:date, :id).group_by(&:date)
+  end
+
+  def closures_by_date(range)
+    closures = school.school_closures
+      .where("starts_on <= ? AND ends_on >= ?", range.end, range.begin)
+      .order(:starts_on, :ends_on, :id)
+
+    closures.each_with_object(Hash.new { |hash, key| hash[key] = [] }) do |closure, grouped|
+      ([ closure.starts_on, range.begin ].max..[ closure.ends_on, range.end ].min).each do |date|
+        grouped[date] << closure
+      end
+    end
   end
 
   private
