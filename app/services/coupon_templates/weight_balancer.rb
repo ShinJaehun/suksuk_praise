@@ -2,7 +2,9 @@
 module CouponTemplates
   class WeightBalancer
     TOTAL = 100
-    UNIT  = 10  # 🔸 십의 자리로 고정(개인 버킷 기준)
+    UNIT  = 1
+
+    class TooManyActiveTemplates < StandardError; end
 
     # === 1) 개인 버킷(현재 사용자) 세트 정규화 ===
     #
@@ -12,11 +14,12 @@ module CouponTemplates
     #   - active가 0개면 noop
     #   - active가 1개면 100 몰빵
     #   - active가 여러 개:
-    #       * 전체합이 0이거나 0이 섞여 있으면 균등 분배(equal_split_units)
-    #       * 아니면 기존 비율대로 비례 분배(proportional_split_units)
-    #   - 항상 UNIT(10) 단위로 맞춤
+    #       * equal: true 또는 전체합이 0이거나 0이 섞여 있으면 균등 분배
+    #       * 아니면 기존 비율대로 비례 분배(최소 가중치 1)
+    #   - active가 100개를 초과하면 분배하지 않음
+    #   - 항상 UNIT(1) 단위로 맞춤
     #
-    def self.normalize!(user)
+    def self.normalize!(user, equal: false)
       CouponTemplate.transaction do
         all = CouponTemplate.lock
                             .where(created_by_id: user.id, bucket: "personal")
@@ -25,8 +28,13 @@ module CouponTemplates
 
         actives   = all.select(&:active)
         inactives = all - actives
+        if actives.size > TOTAL
+          raise TooManyActiveTemplates if equal
 
-        # 비활성은 항상 0으로 고정(모델 훅과 중복이지만 방어용 보정)
+          next
+        end
+
+        # 개인 세트를 정규화할 때 비활성 쿠폰의 가중치는 0으로 보정한다.
         inactives.each do |tpl|
           w = tpl.weight.to_i
           tpl.update_columns(weight: 0) unless w == 0
@@ -38,8 +46,8 @@ module CouponTemplates
         current = actives.map { _1.weight.to_i }
         sum     = current.sum
 
-        # 전체합 0이거나 0 포함 → 균등, 그 외 → 비례
-        use_equal = (sum == 0 || current.any?(&:zero?))
+        # 명시적 균등 분배 또는 전체합 0/0 포함 → 균등, 그 외 → 비례
+        use_equal = equal || sum == 0 || current.any?(&:zero?)
 
         target =
           if use_equal
@@ -61,21 +69,21 @@ module CouponTemplates
     #   - “기본 추천 세트” 비율을 깔끔하게 관리자가 한 번에 정리
     #   - inactive는 손대지 않음 (히스토리/임시 보관용으로 남길 수 있게)
     #   - active가 1개면 100 몰빵
-    #   - active가 여러 개면 UNIT(10) 단위로 균등 분배
+    #   - active가 여러 개면 UNIT(1) 단위로 균등 분배
     #
     def self.normalize_library!
       CouponTemplate.transaction do
-        # 안전장치: weight<=0 인데 active=true로 남아있는 항목이 있으면 꺼버린다.
-        # (모델 훅과 중복일 수 있으나, update_columns로 우회된 케이스 방어)
-        bad = CouponTemplate.lock.where(bucket: "library", active: true).where("weight <= 0").to_a
+        # 가중치가 0 이하인 활성 라이브러리 쿠폰은 분배 대상에서 제외한다.
+        all = CouponTemplate.lock
+                            .where(bucket: "library", active: true)
+                            .order(:id)
+                            .to_a
+        bad, actives = all.partition { |tpl| tpl.weight <= 0 }
+        raise TooManyActiveTemplates if actives.size > TOTAL
+
         bad.each do |tpl|
           tpl.update_columns(active: false, weight: 0)
         end
-
-        actives = CouponTemplate.lock
-                                .where(bucket: "library", active: true)
-                                .order(:id)
-                                .to_a
 
         return if actives.empty?
         return actives.first.update_columns(weight: TOTAL) if actives.size == 1
@@ -107,26 +115,41 @@ module CouponTemplates
 
     # 현재 비중에 비례하여 UNIT 단위로 분배(최대잔여)
     def self.proportional_split_units(weights, total, unit)
-      sum = weights.sum.to_f
-      return equal_split_units(weights.size, total, unit) if sum <= 0.0
+      return weights.dup if weights.size * unit > total
 
-      raw   = weights.map { |w| total * (w.to_f / sum) }
-      floor = raw.map { |x| ((x / unit).floor * unit) }
-      used  = floor.sum
-      left  = total - used
+      sum = weights.sum
+      return equal_split_units(weights.size, total, unit) if sum <= 0
 
-      remainders = raw.each_with_index.map { |x, i| [ i, x - floor[i] ] }
+      raw = weights.map { |w| total * (w.to_f / sum) }
+      allocated = raw.map { |x| ((x / unit).floor * unit) }
+      used = allocated.sum
+      left = total - used
+
+      remainders = raw.each_with_index.map { |x, i| [ i, x - allocated[i] ] }
       remainders.sort_by! { |(_i, frac)| -frac }
 
       idx = 0
       while left > 0
         i, = remainders[idx]
-        floor[i] += unit
+        allocated[i] += unit
         left -= unit
         idx = (idx + 1) % remainders.size
       end
 
-      floor
+      # 0이 배정된 항목에만 최소 단위를 보장한다. 비례값과 배정값의
+      # 차이를 정수로 비교하여 과다 배정된 항목부터 한 단위씩 차감한다.
+      allocated.each_index do |i|
+        next unless allocated[i].zero?
+
+        donor = allocated.each_index.select { |j| allocated[j] > unit }.max_by do |j|
+          [ allocated[j] * sum - total * weights[j], allocated[j], -j ]
+        end
+
+        allocated[donor] -= unit
+        allocated[i] = unit
+      end
+
+      allocated
     end
   end
 end

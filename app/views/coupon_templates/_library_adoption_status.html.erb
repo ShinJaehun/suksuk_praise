@@ -1,0 +1,18 @@
+<%# locals: tpl:, adopted:, title_conflict: %>
+<div class="w-40 max-w-full shrink-0">
+  <% if adopted %>
+    <span class="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-emerald-50 px-3 py-1.5 text-center text-sm font-semibold text-emerald-700">
+      <%= t("coupon_templates.status.added") %>
+    </span>
+  <% elsif title_conflict %>
+    <span class="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-amber-50 px-3 py-1.5 text-center text-sm font-semibold text-amber-700">
+      <%= t("coupon_templates.status.title_conflict") %>
+    </span>
+  <% else %>
+    <%= button_to t("coupon_templates.actions.adopt"),
+          adopt_coupon_template_path(tpl),
+          method: :post,
+          form: { class: "w-full", data: { controller: "disable-on-submit" } },
+          class: "inline-flex min-h-9 w-full items-center justify-center rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2" %>
+  <% end %>
+</div>

@@ -1,0 +1,6 @@
+<%# locals: tpl: %>
+<%= button_to t("coupon_templates.actions.delete_coupon"),
+      coupon_template_path(tpl),
+      method: :delete,
+      form: { data: { turbo_confirm: t("coupon_templates.confirm.delete") } },
+      class: "inline-flex min-h-9 w-24 items-center justify-center rounded-lg border border-red-200 bg-white px-2 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2" %>

@@ -13,30 +13,12 @@
               f: f,
               remove_image_template: (@coupon_template if @coupon_template.image_attachment&.persisted?)
             } %>
-      <div class="mt-4 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <%= f.submit t("ui.save"), class: "px-3 py-1 bg-blue-600 text-white rounded" %>
-          <%= link_to t("ui.cancel"), "#",
-                data: { action: "modal#clear" },
-                class: "px-3 py-1 rounded border text-sm" %>
-        </div>
-        <span class="text-xs text-gray-400"> </span>
+      <div class="mt-4 flex items-center gap-2">
+        <%= f.submit t("ui.save"), class: "px-3 py-1 bg-blue-600 text-white rounded" %>
+        <%= link_to t("ui.cancel"), "#",
+              data: { action: "modal#clear" },
+              class: "px-3 py-1 rounded border text-sm" %>
       </div>
     <% end %>
-
-    <hr class="my-4">
-
-    <div class="flex items-center justify-between">
-      <div class="text-xs text-gray-500"><%= t("coupon_templates.edit.delete_warning") %></div>
-      <%= button_to t("coupon_templates.actions.delete_coupon"),
-            coupon_template_path(@coupon_template),
-            method: :delete,
-            form: {
-              data: {
-                turbo_confirm: t("coupon_templates.confirm.delete")
-              }
-            },
-            class: "rounded-lg border border-red-200 bg-white px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50" %>
-    </div>
   </div>
 </div>

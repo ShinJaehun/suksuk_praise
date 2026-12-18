@@ -1,0 +1,5 @@
+<%# locals: tpl: %>
+<%= link_to t("ui.edit"),
+      edit_coupon_template_path(tpl),
+      data: { turbo_frame: "modal" },
+      class: "inline-flex min-h-9 w-14 items-center justify-center rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2" %>

@@ -36,6 +36,10 @@ class CouponTemplate < ApplicationRecord
       .where(bucket: "library", active: true)
   }
 
+  def can_toggle_active?
+    active? || weight.to_i.positive?
+  end
+
   private
 
   def assign_default_image_key

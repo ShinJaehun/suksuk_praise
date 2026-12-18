@@ -73,14 +73,20 @@ end
 | 규칙 | 설명 |
 |------|------|
 | 1 | active && weight <= 0 → 금지 |
-| 2 | inactive → weight는 0으로 고정 |
+| 2 | 균등 분배 시 inactive weight는 0으로 보정. 개별 가중치 조정과 상태 전환에서는 비활성 상태로 양의 가중치를 보유할 수 있음 |
 | 3 | 가중치는 상대적인 추첨 비중이며 전체 active weight 합은 100일 필요가 없음 |
 
 각 쿠폰의 가중치는 다른 쿠폰과 독립적으로 조정한다. `WeightBalancer`를 통한 균등 분배는
 사용자가 명시적으로 실행할 때만 적용되는 선택적 편의 기능이다.
 
+쿠폰 관리 화면에서 직접 생성한 personal 및 library 쿠폰은 `weight=0`, `active=false`로 시작한다.
+두 버킷 모두 가중치가 양수인 쿠폰만 활성화할 수 있고, 활성 쿠폰의 가중치를 0으로 낮추면 비활성화한다.
+비활성 쿠폰의 가중치를 양수로 조정한 뒤에는 활성화 버튼을 별도로 사용한다.
+기존 가중치 0의 활성 쿠폰은 목록에서 비활성화할 수 있다.
+
 ### Library 버킷
 - admin이 생성, 교사는 읽기만 가능
+- 일반 교사에게는 활성 라이브러리 쿠폰만 표시한다.
 - 교사는 “가져오기(adopt)”로 자신의 personal로 복제 가능
 - 라이브러리 쿠폰은 personal 쿠폰 생성 시점의 복제 원본이며 이후에는 동기화하지 않는다.
 - `source_template_id`는 출처 기록과 중복 복제 방지에만 사용한다.
@@ -165,13 +171,19 @@ end
 
 ## 5. WeightBalancer
 
-`CouponTemplates::WeightBalancer.normalize!(user)`  
-→ 사용자가 균등 분배를 요청했을 때 personal 세트의 active weight를 100 안에서 분배.
+`CouponTemplates::WeightBalancer.normalize!(user, equal: true)`는 personal 세트의 균등 분배에 사용하고,
+`normalize_library!`는 관리자가 라이브러리 세트를 균등 분배할 때 사용한다.
 
 **규칙**
-- inactive 템플릿은 weight = 0 고정
-- active만 균등 분배 (가중치 합 100)
-- 남는 100-합 값은 소수점 기준으로 보정 (largest remainder)
+- 활성 쿠폰만 대상으로 가중치 합계 100을 1점 단위로 균등 분배한다. 활성 쿠폰 3개는 34/33/33, 4개는 25씩 분배한다.
+- 나머지는 ID 순으로 1점씩 배정한다. 활성 쿠폰이 1개면 100을 배정하고 0개면 배정할 가중치가 없다.
+- personal 균등 분배 시 비활성 쿠폰의 가중치를 0으로 보정한다.
+- library 균등 분배 시 기존 비활성 쿠폰의 가중치는 유지하고, 가중치가 0 이하인 활성 쿠폰은 비활성화한 뒤 분배한다.
+- 분배 대상이 100개를 초과하면 기존 가중치를 보존한다. 명시적 균등 분배 요청에는 안내하며, 기본 `normalize!(user)`는 정규화를 건너뛴다.
+- 기본 `normalize!(user)`는 최대잔여 방식으로 비례 분배한다. 활성 가중치에 0이 포함된 경우 균등 분배한다.
+- 비례 분배 결과에 0이 있으면 해당 가중치를 1로 올리고, 가중치가 1보다 큰 쿠폰 중 배정값과 정확한 비례값의 차이가 가장 큰 쿠폰에서 1점씩 차감한다. 차이가 같으면 배정 가중치가 큰 쿠폰, ID가 작은 쿠폰 순으로 선택한다.
+- personal 비례 분배 대상이 100개 이하이면 각 활성 가중치는 1 이상이며 합계는 100이다. 활성 상태는 유지한다.
+- 교사 초기 쿠폰 복제(`AutoAdopter`)는 원본 가중치와 관계없이 `active=false`, `weight=0`인 개인 쿠폰을 생성한다.
 
 ---
 
@@ -182,10 +194,21 @@ end
 | 액션 | 설명 |
 |------|------|
 | index | 내 쿠폰(@personal) + 라이브러리(@library) 프레임 렌더 |
-| rebalance_equal | WeightBalancer로 균등 분배 |
-| create / update / toggle_active / destroy | personal 관리용 |
+| rebalance_personal / rebalance_library | WeightBalancer로 명시적 균등 분배 |
+| create | personal과 library 모두 이름·이미지만 입력하며 서버에서 비활성·가중치 0으로 초기 상태를 강제 |
+| update | personal 및 library의 이름과 이미지만 수정 |
+| toggle_active | 목록에서 활성 상태 변경. 가중치 0인 비활성 쿠폰의 활성화 요청은 서버에서도 거부 |
+| destroy | 목록의 삭제 버튼으로 요청. 발급 이력이 없으면 삭제하고 있으면 비활성화 |
 | adopt | library 템플릿을 personal로 복제 |
-| bump_weight | 개별 쿠폰을 10단위로 증감, 0 → 비활성화 |
+| bump_weight | 두 버킷의 개별 쿠폰을 -10/-1/+1/+10 증감 (0~100 제한), 0이 되면 비활성화, 양수로 조정 시 기존 활성 상태 유지 |
+
+### 쿠폰 관리 화면
+
+- 데스크톱 목록은 썸네일, 쿠폰명, 수정, 상태, 가중치, 내 쿠폰에 추가, 삭제 순으로 배치한다. 모바일에서는 여러 줄로 배치한다.
+- 내 쿠폰에서는 가져오기 버튼을 표시하지 않는다. 일반 교사의 라이브러리에서는 상태와 가중치를 읽기 전용으로 표시하며, 관리자와 소유자의 수정·삭제 가능 여부는 기존 Policy를 사용한다.
+- 라이브러리의 추가 버튼, 추가됨, 이름 충돌 표시는 동일한 너비를 사용한다.
+- 생성 모달은 이름과 이미지 입력 및 이미지 미리보기를 제공한다. 수정 모달은 이름, 이미지 변경 및 제거를 제공한다.
+- 가중치와 활성 상태는 목록의 전용 액션으로 관리한다. 가중치 0인 비활성 쿠폰의 활성화 버튼은 비활성화되며, 쿠폰 삭제는 목록의 Turbo Confirm을 사용한다.
 
 ### Coupon image
 
@@ -239,7 +262,8 @@ ct_personal_for(u)
 ```rb
 ct_try_bump(user, tpl_id, 10)     # +10
 ct_try_bump(user, tpl_id, -10)    # -10
-ct_try_bump(user, tpl_id, -100)   # 0으로 떨어질 때 auto 비활성화
+ct_try_bump(user, tpl_id, 1)      # +1
+ct_try_bump(user, tpl_id, -1)     # -1 (0으로 떨어질 때 personal은 자동 비활성화)
 ```
 
 - 컨트롤러 로직과 동일하게 동작

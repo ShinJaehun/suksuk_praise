@@ -45,7 +45,7 @@
 <% if library_admin %>
   <%= render partial: "library_admin_coupon_table",
         locals: {
-          templates: templates,
+          rows: @library_rows,
           adopted_source_ids: adopted_source_ids,
           title_conflict_source_ids: local_assigns.fetch(:title_conflict_source_ids, [])
         } %>
