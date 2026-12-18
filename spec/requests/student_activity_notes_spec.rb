@@ -115,6 +115,24 @@ RSpec.describe "Student activity notes", type: :request do
     end
   end
 
+  it "rejects a new note if the compliment disappeared before its classroom lock was acquired" do
+    sign_in teacher
+    source_id = compliment.id
+    allow_any_instance_of(Classroom).to receive(:with_lock).and_wrap_original do |with_lock, *args, **options, &block|
+      Compliment.find(source_id).destroy!
+      with_lock.call(*args, **options, &block)
+    end
+
+    expect do
+      post student_activity_notes_path(source_type: "Compliment", source_id: source_id),
+        params: { student_activity_note: { body: "관찰 메모" } },
+        headers: turbo_headers
+    end.not_to change(StudentActivityNote, :count)
+
+    expect(response).to have_http_status(:not_found)
+    expect(Compliment.exists?(source_id)).to eq(false)
+  end
+
   it "rerenders validation and duplicate errors with 422" do
     sign_in teacher
 

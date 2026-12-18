@@ -86,11 +86,11 @@ RSpec.describe ComplimentPolicy do
       expect(policy.destroy?).to eq(true)
     end
 
-    it "permits a teacher of the compliment classroom" do
+    it "permits an update but rejects cancellation by a teacher of the compliment classroom" do
       policy = described_class.new(teacher, compliment)
 
       expect(policy.update?).to eq(true)
-      expect(policy.destroy?).to eq(true)
+      expect(policy.destroy?).to eq(false)
     end
 
     it "rejects a student" do

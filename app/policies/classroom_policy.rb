@@ -84,6 +84,10 @@ class ClassroomPolicy < ApplicationPolicy
     active_school? && (admin? || teacher_of?(record))
   end
 
+  def cancel_compliment?
+    active_school? && !!admin?
+  end
+
   def refresh_compliment_king?
     active_school? && (admin? || teacher_of?(record))
   end

@@ -19,6 +19,12 @@
     <%= render "users/student_card_compliment_actions",
           classroom: @classroom, user: @receiver, active_compliment_presets: @active_compliment_presets %>
   <% end %>
+
+  <% if @can_cancel_compliment %>
+    <%= turbo_stream.replace dom_target(@classroom, @receiver, :compliment_cancellation),
+          partial: "classroom_students/compliment_cancellation",
+          locals: { classroom: @classroom, user: @receiver, latest_today_compliment: @latest_today_compliment } %>
+  <% end %>
 <% end %>
 
 <% if defined?(@compliments) %>

@@ -121,6 +121,7 @@
 |---|---|---|---|---|---|
 | `UsersController#show`의 칭찬 목록 로드 | `policy_scope(Compliment)` | 가능 | 자신이 teacher인 교실의 칭찬만 | 본인이 받은 칭찬만 | `UserShowDataLoader`에서 로드 |
 | `ComplimentsController#create` | `ClassroomPolicy#create_compliment?` | 가능 | 해당 교실 teacher membership일 때만 가능 | 불가 | `ClassroomPolicy#show?`도 함께 통과해야 하며 receiver는 classroom membership에서만 선택 가능 |
+| `ComplimentsController#destroy` | `ClassroomPolicy#cancel_compliment?` | 가능 | 불가 | 불가 | 활성 학교의 active 학생이 URL 학급에서 오늘 받은 최신 칭찬 1개만 취소 가능. 학교 manager도 불가 |
 
 ### CouponTemplate
 
@@ -181,6 +182,7 @@
 - 실제 생성 엔드포인트는 `ComplimentsController#create` 하나다.
 - 생성 가능 여부는 `ComplimentPolicy#create?`가 아니라 `ClassroomPolicy#create_compliment?`로 결정된다.
 - receiver는 controller에서 반드시 해당 classroom membership에서 찾아온다.
+- 당일 칭찬 취소는 `ClassroomPolicy#cancel_compliment?`를 통해 global admin에게만 허용한다. 미사용 `ComplimentPolicy#destroy?`도 동일한 권한을 적용한다. 취소 대상 날짜, 최신 record ID 및 points 검증은 취소 트랜잭션에서 처리한다.
 
 ### CouponTemplate
 

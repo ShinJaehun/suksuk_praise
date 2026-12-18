@@ -65,6 +65,7 @@ Rails.application.routes.draw do
     resources :students, controller: "classroom_students", only: [ :new, :create, :show, :edit, :update, :destroy ] do
       resources :messages, only: [ :index, :create ], controller: "classroom_student_messages"
       resources :coupons, only: :create, controller: "user_coupons"
+      resources :compliments, only: :destroy
       collection do
         get :bulk_new,
           to: "classroom_students/bulk_registrations#new"

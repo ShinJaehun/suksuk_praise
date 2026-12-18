@@ -1,4 +1,4 @@
-<%# locals: (classroom:, user:, kpi_counts:, current_section:, student_messages_enabled:, can_manage_student:, can_create_compliment:, can_issue_coupon:, student_active: true, can_manage_own_student_pin: false) %>
+<%# locals: (classroom:, user:, kpi_counts:, current_section:, student_messages_enabled:, can_manage_student:, can_create_compliment:, can_issue_coupon:, can_cancel_compliment:, latest_today_compliment:, student_active: true, can_manage_own_student_pin: false) %>
 <%
   navigation_button_class = lambda do |section|
     base = "inline-flex items-center rounded-lg border px-3 py-2 text-sm font-semibold shadow-sm transition"
@@ -66,7 +66,7 @@
       <% end %>
     </nav>
 
-    <% if can_manage_student || can_create_compliment || can_issue_coupon || can_manage_own_student_pin %>
+    <% if can_manage_student || can_create_compliment || can_cancel_compliment || can_issue_coupon || can_manage_own_student_pin %>
       <div class="flex flex-wrap gap-2 lg:justify-end">
         <% if can_manage_own_student_pin %>
           <%= link_to t("students.show.actions.edit_pin"),
@@ -93,6 +93,10 @@
                   aria: { busy: "false" }
                 },
                 class: "inline-flex items-center rounded-lg border border-amber-400 bg-amber-300 px-3 py-2 text-sm font-semibold text-amber-950 shadow-sm transition hover:bg-amber-400" %>
+        <% end %>
+        <% if can_cancel_compliment %>
+          <%= render "classroom_students/compliment_cancellation",
+                classroom: classroom, user: user, latest_today_compliment: latest_today_compliment %>
         <% end %>
         <% if can_issue_coupon %>
           <% if current_section == :coupons %>
