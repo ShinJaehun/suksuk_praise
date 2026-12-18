@@ -133,6 +133,7 @@
 - 주간·월간 칭찬왕 갱신 요청은 서버에서도 해당 school의 마지막 운영일인지 검증한다.
 - 휴일 정보는 일반 기능 제한에 사용하지 않는다. 칭찬 등록, 쿠폰 발급과 사용, 일일 칭찬왕 갱신, 학생 메시지, 학생 및 학급 관리는 휴일 여부와 관계없이 기존 동작을 유지한다.
 - 칭찬왕 결과 카드의 쿠폰 발급 버튼과 쿠폰 발급 요청은 학교 운영일 날짜 조건으로 제한하지 않는다. 상세 정책은 [`weekly_monthly_compliment_king.md`](../specs/weekly_monthly_compliment_king.md)를 참고한다.
+- 주간·월간 칭찬 보상은 별도의 활성 설정(기본값 비활성)과 학급 평균 기준을 사용한다. 해당 기간의 마지막 학교 운영일에만 선정과 쿠폰 지급이 가능하며 재적 학생 전체를 평균에 포함한다. 확정 후 신규·취소 칭찬의 영향을 받지 않고 미처리 보상은 이월하지 않는다. 상세 정책은 [`weekly_monthly_compliment_rewards.md`](../specs/weekly_monthly_compliment_rewards.md)를 참고한다.
 
 ## 쿠폰
 
@@ -150,6 +151,7 @@
 - 교실 페이지의 칭찬왕 쿠폰 발급은 기존처럼 가중치 기반 `쿠폰 뽑기`만 제공하며 선택 지급 UI는 제공하지 않는다.
 - 칭찬왕 발급은 issuance basis, basis tag, period 정보로 일간·주간·월간을 구분한다.
 - 같은 학생에게 같은 기간의 동일 칭찬왕 쿠폰을 중복 발급하지 않으며, 사용 처리된 쿠폰도 다시 발급하지 않는다.
+- 주간·월간 칭찬 보상은 기존 가중치 기반 추첨에 연결하고 칭찬왕과 독립적으로 발급한다. `weekly_reward` 및 `monthly_reward` basis tag와 고유 인덱스로 해당 학생·학급·기간·보상 유형별 중복을 차단한다.
 - 수동·custom 쿠폰 발급은 칭찬왕 기간 활성 설정과 무관하다.
 - 학생은 본인의 보유 coupon을 확인할 수 있다.
 - `UserCouponPolicy::Scope`는 global admin에게 전체 쿠폰을, teacher에게 teacher membership이 있는 classroom의 쿠폰만, student에게 본인 쿠폰만 반환한다. 학교 manager 권한만으로 자기 학교 전체 쿠폰을 조회할 수는 없다.
@@ -219,6 +221,7 @@
 - 역할별 차이는 `ClassroomPolicy::Scope`에 따라 선택 가능한 학교·학급 범위뿐이다. global admin은 학교와 학급을 순서대로 선택하고, 학교 manager는 자기 학교 전체 학급을, 일반 teacher는 담당 학급만 선택한다.
 - 학급 전체 조회는 [학급 전체 한눈에 보기 명세](../specs/classroom_dashboard.md)를 따른다. `DashboardsController`가 `period_offset`을 검증하고 주간·월간 범위와 이동 링크를 준비한다.
 - `Dashboard::ClassroomAnalytics`는 현재 활성 학생을 membership 생성 시각과 id 순서로 조회하며, 두 기간 모두 요약과 학생별 막대그래프에 사용할 학생별 활동을 집계한다.
+- 학급 평균은 해당 조회 기간의 칭찬 횟수와 현재 재적 학생 전체를 기준으로 계산한다. 칭찬 막대그래프는 평균 기준선과 실제 평균 초과 구간을 표시한다.
 - 대화, unread 메시지와 메시지 알림은 dashboard 범위에 포함하지 않는다.
 - [학생 개인 한눈에 보기](../specs/student_dashboard.md)는 PIN 세션의 활성 학급을 사용하는 `/dashboard`와 URL의 학급·학생을 사용하는 `/classrooms/:classroom_id/students/:id/dashboard`에서 제공한다. 두 경로는 `StudentDashboardLoader`와 `dashboards/_student_activity`를 공유한다.
 - 로더는 기간 내 시각을 지표별로 일괄 조회하고 Rails `Time.zone` 날짜로 그룹화한다. 주간 그래프와 월간 달력의 값, 기간별 요약은 이 결과를 사용한다.

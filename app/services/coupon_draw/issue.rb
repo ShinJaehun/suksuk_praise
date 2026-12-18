@@ -16,9 +16,11 @@ module CouponDraw
     class NoActiveTemplateError    < Error; end                     # 422
     class NotComplimentKingToday   < Error; end                     # 403
     class DisabledComplimentKingPeriodError < Error; end            # 422
+    class UnavailableComplimentRewardError < Error; end
+    class NotComplimentRewardRecipientError < Error; end
 
     # 반환: UserCoupon
-    def self.call(classroom:, basis:, mode:, issued_by:, target_user_id: nil)
+    def self.call(classroom:, basis:, mode:, issued_by:, target_user_id: nil, selection_id: nil)
       now = Time.zone.now
 
       basis = normalize_basis(basis)
@@ -28,10 +30,18 @@ module CouponDraw
         raise DisabledComplimentKingPeriodError.new("coupons.draw.compliment_king_disabled")
       end
 
+      if reward_mode?(mode)
+        selection = reward_selection!(classroom: classroom, basis: basis, mode: mode, selection_id: selection_id, now: now)
+      end
+
       # 1) 대상(버튼 UX: user_id 필수) + 교실 소속 보장
       raise MissingUserIdError.new("coupons.draw.user_id_required") if target_user_id.blank?
 
       user = classroom.students.find(target_user_id)
+
+      if selection && !selection.includes_student?(user.id)
+        raise NotComplimentRewardRecipientError.new("coupons.draw.not_reward_recipient", http_status: :forbidden)
+      end
 
       # 2) 정책 검증: 각 기간 top 모드는 해당 기간 칭찬왕(동률 포함)이어야 함
       if top_mode?(basis, mode)
@@ -41,7 +51,7 @@ module CouponDraw
       end
 
       # 3) 기간 시작 계산 & 중복 가드(daily/weekly/monthly period별 1회)
-      period_start = UserCoupon.period_start_for(basis, now: now)
+      period_start = selection&.period_start_on || UserCoupon.period_start_for(basis, now: now)
       if period_basis?(basis)
         if UserCoupon.period_duplicate_of(
              user_id:         user.id,
@@ -91,6 +101,31 @@ module CouponDraw
 
     def self.top_mode?(basis, mode)
       %w[daily weekly monthly].include?(basis) && mode == "#{basis}_top"
+    end
+
+    def self.reward_mode?(mode)
+      %w[weekly_reward monthly_reward].include?(mode.to_s.strip)
+    end
+
+    def self.reward_selection!(classroom:, basis:, mode:, selection_id:, now:)
+      unless mode == "#{basis}_reward" && classroom.compliment_reward_enabled_for?(basis)
+        raise UnavailableComplimentRewardError.new("coupons.draw.compliment_reward_disabled")
+      end
+      unless classroom.compliment_reward_selection_available_for?(basis, date: now.to_date)
+        raise UnavailableComplimentRewardError.new("coupons.draw.compliment_reward_unavailable_today")
+      end
+
+      current_period_start = UserCoupon.period_start_for(basis, now: now)
+      selections = classroom.compliment_reward_selections.where(period: basis, period_start_on: current_period_start)
+      selection =
+        if selection_id.present?
+          selections.find_by(id: selection_id.to_s)
+        else
+          selections.first
+        end
+      raise UnavailableComplimentRewardError.new("coupons.draw.compliment_reward_not_selected") unless selection
+
+      selection
     end
 
     def self.period_basis?(basis)

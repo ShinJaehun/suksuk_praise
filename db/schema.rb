@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_30_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -55,8 +55,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_30_000000) do
     t.index ["classroom_id"], name: "index_classroom_memberships_on_classroom_id"
     t.index ["user_id"], name: "index_classroom_memberships_on_one_active_student", unique: true, where: "(((role)::text = 'student'::text) AND ((status)::text = 'active'::text))"
     t.index ["user_id"], name: "index_classroom_memberships_on_user_id"
-    t.check_constraint "role::text = ANY (ARRAY['teacher'::character varying, 'student'::character varying]::text[])", name: "chk_cm_role"
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'inactive'::character varying]::text[])", name: "chk_classroom_memberships_status"
+    t.check_constraint "role::text = ANY (ARRAY['teacher'::character varying::text, 'student'::character varying::text])", name: "chk_cm_role"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'inactive'::character varying::text])", name: "chk_classroom_memberships_status"
     t.check_constraint "student_number IS NULL OR student_number > 0", name: "chk_classroom_memberships_student_number_positive"
   end
 
@@ -66,11 +66,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_30_000000) do
     t.integer "grade", null: false
     t.string "message_policy", default: "replies_only", null: false
     t.boolean "monthly_compliment_king_enabled", default: false, null: false
+    t.boolean "monthly_compliment_reward_enabled", default: false, null: false
     t.string "name"
     t.bigint "school_id", null: false
     t.string "student_login_token", null: false
     t.datetime "updated_at", null: false
     t.boolean "weekly_compliment_king_enabled", default: false, null: false
+    t.boolean "weekly_compliment_reward_enabled", default: false, null: false
     t.index ["school_id"], name: "index_classrooms_on_school_id"
     t.index ["student_login_token"], name: "index_classrooms_on_student_login_token", unique: true
   end
@@ -85,6 +87,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_30_000000) do
     t.index "user_id, lower((title)::text)", name: "idx_compliment_presets_active_user_title", unique: true, where: "(active = true)"
     t.index ["user_id", "active", "position", "id"], name: "idx_compliment_presets_user_active_position"
     t.index ["user_id"], name: "index_compliment_presets_on_user_id"
+  end
+
+  create_table "compliment_reward_selections", force: :cascade do |t|
+    t.bigint "classroom_id", null: false
+    t.integer "compliment_count", null: false
+    t.datetime "created_at", null: false
+    t.string "period", null: false
+    t.date "period_start_on", null: false
+    t.jsonb "selected_counts", default: {}, null: false
+    t.integer "student_count", null: false
+    t.datetime "updated_at", null: false
+    t.index ["classroom_id", "period", "period_start_on"], name: "idx_compliment_reward_selection_period", unique: true
   end
 
   create_table "compliments", force: :cascade do |t|
@@ -231,6 +245,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_30_000000) do
     t.index ["issued_at"], name: "index_user_coupons_on_issued_at"
     t.index ["issued_by_id"], name: "index_user_coupons_on_issued_by_id"
     t.index ["used_at"], name: "index_user_coupons_on_used_at"
+    t.index ["user_id", "classroom_id", "issuance_basis", "basis_tag", "period_start_on"], name: "idx_uc_reward_period_uniqueness", unique: true, where: "((basis_tag)::text = ANY ((ARRAY['weekly_reward'::character varying, 'monthly_reward'::character varying])::text[]))"
     t.index ["user_id", "classroom_id", "period_start_on"], name: "idx_user_coupons_daily_period_uniqueness", unique: true, where: "(((issuance_basis)::text = 'daily'::text) AND (status = 0))"
     t.index ["user_id", "classroom_id", "status", "issued_at"], name: "idx_uc_user_classroom_status_issued_at_desc", order: { issued_at: :desc }
     t.index ["user_id", "issuance_basis", "period_start_on"], name: "idx_uc_user_basis_period"
@@ -285,6 +300,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_30_000000) do
   add_foreign_key "classroom_memberships", "users", on_delete: :cascade
   add_foreign_key "classrooms", "schools"
   add_foreign_key "compliment_presets", "users"
+  add_foreign_key "compliment_reward_selections", "classrooms"
   add_foreign_key "compliments", "classrooms"
   add_foreign_key "compliments", "compliment_presets"
   add_foreign_key "compliments", "users", column: "giver_id"

@@ -49,6 +49,24 @@ RSpec.describe 'Coupon events', type: :request do
     expect(response.body).not_to include('coupon-events-pagy')
   end
 
+  it "distinguishes weekly and monthly compliment rewards in the event history" do
+    student = create(:user, :student)
+    create(:classroom_membership, classroom: classroom, user: student, role: "student")
+    events = %w[weekly monthly].map do |period|
+      coupon = create(:user_coupon, classroom: classroom, user: student, issuance_basis: period, basis_tag: "#{period}_reward")
+      create(:coupon_event, actor: teacher, user_coupon: coupon)
+    end
+    sign_in teacher
+
+    get coupon_events_path(period: "all_time")
+
+    expect(response).to have_http_status(:ok)
+    weekly_item = document.at_css(%([data-activity-source="CouponEvent"][data-activity-source-id="#{events.first.id}"]))
+    monthly_item = document.at_css(%([data-activity-source="CouponEvent"][data-activity-source-id="#{events.last.id}"]))
+    expect(weekly_item.text).to include("주간 칭찬 보상")
+    expect(monthly_item.text).to include("월간 칭찬 보상")
+  end
+
   it "keeps an empty note action inline without rendering an empty panel" do
     event = create(:coupon_event, actor: teacher, classroom: classroom)
     sign_in teacher

@@ -1,0 +1,54 @@
+<%# locals: (card:) %>
+<section class="h-full rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm">
+  <h2 class="text-lg font-extrabold text-amber-900"><%= t("classrooms.compliment_rewards.titles.#{card.period}") %></h2>
+
+  <% if card.selection %>
+    <p class="mt-1 text-sm text-amber-800">
+      <%= t("classrooms.compliment_rewards.average",
+            average: number_with_precision(card.selection.average.to_f, precision: 2, strip_insignificant_zeros: true),
+            compliments: card.selection.compliment_count, students: card.selection.student_count) %>
+    </p>
+
+    <% card.selected_students.each do |student| %>
+      <% issued = card.issued_student_ids.include?(student.id) %>
+      <% active = card.active_student_ids.include?(student.id) %>
+      <div class="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-white px-3 py-2">
+        <%= user_avatar_image(student, size: 128,
+              class: "h-10 w-10 rounded-xl border border-amber-200 bg-amber-100 object-cover",
+              alt: display_name(student)) %>
+        <div>
+          <% if active %>
+            <%= link_to display_name(student), classroom_student_path(card.classroom, student),
+                  data: { turbo: false }, class: "font-bold text-slate-900 hover:underline" %>
+          <% else %>
+            <span class="font-bold text-slate-900"><%= display_name(student) %></span>
+          <% end %>
+          <p class="text-xs text-slate-600"><%= t("classrooms.refresh.count", count: card.selection.selected_counts.fetch(student.id.to_s)) %></p>
+        </div>
+        <% if active %>
+          <%= button_to t("ui.buttons.draw_random_coupon"),
+                draw_coupon_classroom_path(card.classroom, basis: card.period,
+                  mode: card.selection.basis_tag, user_id: student.id, selection_id: card.selection.id),
+                method: :post,
+                disabled: issued,
+                form: {
+                  data: {
+                    controller: "disable-on-submit",
+                    action: "turbo:submit-start->disable-on-submit#onSubmit turbo:submit-end->disable-on-submit#onTurboSubmitEnd",
+                    turbo_submits_with: t("ui.processing")
+                  },
+                  aria: { busy: "false" }
+                },
+                class: compliment_king_coupon_button_classes(disabled: issued) %>
+        <% end %>
+        <% if issued %>
+          <%= compliment_king_issued_badge %>
+        <% elsif !active %>
+          <span class="text-xs text-slate-500"><%= t("classrooms.compliment_rewards.inactive_student") %></span>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <p class="mt-3 text-sm text-slate-600"><%= t("classrooms.compliment_rewards.empty") %></p>
+  <% end %>
+</section>

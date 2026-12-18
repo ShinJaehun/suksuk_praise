@@ -32,6 +32,10 @@
           <% end %>
         <% end %>
 
+        <% @compliment_reward_cards.each do |card| %>
+          <%= render "classrooms/compliment_reward_button", card: card %>
+        <% end %>
+
         <% if @can_manage_classroom_members %>
           <%= link_to t("classrooms.show.student_login"),
                 student_login_info_classroom_path(@classroom),
@@ -70,10 +74,13 @@
     </div>
   </div>
 
-  <% if @compliment_king_period_cards.present? %>
-    <section class="<%= compliment_king_board_classes(@compliment_king_period_cards.size) %>">
+  <% if @compliment_king_period_cards.present? || @compliment_reward_cards.present? %>
+    <section class="<%= compliment_king_board_classes(@compliment_king_period_cards.size + @compliment_reward_cards.size) %>">
       <% @compliment_king_period_cards.each do |card| %>
         <%= turbo_frame_tag card[:frame_id], hidden: true %>
+      <% end %>
+      <% @compliment_reward_cards.each do |card| %>
+        <%= turbo_frame_tag compliment_reward_frame_id(card), hidden: true %>
       <% end %>
     </section>
   <% end %>

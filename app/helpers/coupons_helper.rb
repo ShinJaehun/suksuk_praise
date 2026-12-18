@@ -17,7 +17,8 @@ module CouponsHelper
 
   def coupon_basis_badge(coupon)
     basis = coupon.issuance_basis.to_s
-    label = I18n.t("coupons.basis.#{basis}", default: basis)
+    label_key = coupon.compliment_reward? ? coupon.basis_tag : basis
+    label = I18n.t("coupons.basis.#{label_key}", default: basis)
 
     color =
       case basis

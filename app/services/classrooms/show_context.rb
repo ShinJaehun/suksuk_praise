@@ -61,6 +61,19 @@ class Classrooms::ShowContext
     end
   end
 
+  def compliment_reward_cards
+    now = Time.zone.now
+    periods = @classroom.enabled_compliment_reward_periods.select do |period|
+      @classroom.compliment_reward_selection_available_for?(period, date: now.to_date)
+    end
+
+    periods.map do |period|
+      period_start = UserCoupon.period_start_for(period, now: now)
+      selection = @classroom.compliment_reward_selections.find_by(period: period, period_start_on: period_start)
+      ComplimentRewards::Card.new(classroom: @classroom, period: period, period_start_on: period_start, selection: selection)
+    end
+  end
+
   def pending_coupon_use_request_student_ids
     return Set.new unless @include_student_alerts
 

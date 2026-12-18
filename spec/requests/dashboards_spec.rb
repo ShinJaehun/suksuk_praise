@@ -173,6 +173,73 @@ RSpec.describe 'Dashboards', type: :request do
       end
     end
 
+    it "shows the selected period's class average and colors only the compliment bar excess" do
+      school = create(:school)
+      classroom = create(:classroom, school: school)
+      first = create(:user, :student)
+      second = create(:user, :student)
+      zero = create(:user, :student)
+      [ first, second, zero ].each do |member|
+        create(:classroom_membership, classroom: classroom, user: member, role: "student")
+      end
+
+      [
+        [ first, Time.zone.local(2026, 7, 13, 10), 2 ],
+        [ second, Time.zone.local(2026, 7, 14, 10), 1 ],
+        [ first, Time.zone.local(2026, 7, 6, 10), 3 ],
+        [ second, Time.zone.local(2026, 7, 7, 10), 1 ],
+        [ first, Time.zone.local(2026, 6, 30, 10), 1 ]
+      ].each do |recipient, date, count|
+        count.times { create(:compliment, classroom: classroom, receiver: recipient, given_at: date) }
+      end
+      sign_in admin
+      filters = { school_id: school.id, classroom_id: classroom.id, metric: "compliments" }
+
+      travel_to Time.zone.local(2026, 7, 15, 10) do
+        get dashboard_path, params: filters.merge(period: "week")
+
+        document = Nokogiri::HTML(response.body)
+        average = document.at_css('[data-summary="compliments-average"]')
+        expect(average.text).to include("주간 평균", "1.00회")
+        expect(document.at_css('[data-average-label]').text).to include("학급 평균 1.00회")
+        expect(document.at_css('[data-average-line]')["style"]).to eq("left: 50.0%")
+        first_bar = document.at_css(%([data-student-id="#{first.id}"]))
+        expect(first_bar.at_css('[data-average-excess]')["style"]).to eq("width: 50.0%")
+        expect(document.at_css(%([data-student-id="#{second.id}"] [data-average-excess]))).to be_nil
+        expect(document.at_css(%([data-student-id="#{zero.id}"] [data-average-excess]))).to be_nil
+
+        get dashboard_path, params: filters.merge(period: "week", period_offset: -1)
+
+        document = Nokogiri::HTML(response.body)
+        expect(document.at_css('[data-summary="compliments-average"]').text).to include("주간 평균", "1.33회")
+        line_percent = document.at_css('[data-average-line]')["style"].delete_prefix("left: ").to_f
+        expect(line_percent).to be_within(0.000001).of(100 * Rational(4, 9))
+        excess_percent = document.at_css(%([data-student-id="#{first.id}"] [data-average-excess]))["style"].delete_prefix("width: ").to_f
+        expect(excess_percent).to be_within(0.000001).of(100 * Rational(5, 9))
+
+        get dashboard_path, params: filters.merge(period: "month")
+        average = Nokogiri::HTML(response.body).at_css('[data-summary="compliments-average"]')
+        expect(average.text).to include("월간 평균", "2.33회")
+
+        get dashboard_path, params: filters.merge(period: "month", period_offset: -1)
+        average = Nokogiri::HTML(response.body).at_css('[data-summary="compliments-average"]')
+        expect(average.text).to include("월간 평균", "0.33회")
+      end
+    end
+
+    it "shows a zero class average when there are no enrolled students" do
+      classroom = create(:classroom)
+      create(:classroom_membership, classroom: classroom, user: teacher, role: "teacher")
+      sign_in teacher
+
+      get dashboard_path
+
+      document = Nokogiri::HTML(response.body)
+      expect(document.at_css('[data-summary="compliments-average"]').text).to include("주간 평균", "0.00회")
+      expect(response.body).to include("분석할 학생이 없습니다.")
+      expect(document.at_css('[data-chart-metric]')).to be_nil
+    end
+
     it 'moves across the year boundary and includes Sunday in a past week' do
       classroom = create(:classroom)
       create(:classroom_membership, classroom: classroom, user: teacher, role: 'teacher')
@@ -242,6 +309,8 @@ RSpec.describe 'Dashboards', type: :request do
         document = Nokogiri::HTML(response.body)
         expect(document.at_css('[data-calendar-metric]')).to be_nil
         expect(document.at_css('[data-chart-metric="used"]')).to be_present
+        expect(document.at_css('[data-average-line]')).to be_nil
+        expect(document.at_css('[data-average-excess]')).to be_nil
         expect(document.at_css('a[aria-current="page"]').text).to eq('쿠폰 사용')
         expect(document.at_css('#dashboard-analysis-filter [name="period_offset"]')).to be_nil
 
@@ -250,6 +319,7 @@ RSpec.describe 'Dashboards', type: :request do
         get issued_link['href']
         document = Nokogiri::HTML(response.body)
         expect(document.at_css('[data-chart-metric="issued"]')).to be_present
+        expect(document.at_css('[data-average-line]')).to be_nil
 
         navigation = document.at_css('nav[aria-label="조회 기간 이동"]')
         next_month = navigation.css('a').find { |link| link.text == '다음 달' }

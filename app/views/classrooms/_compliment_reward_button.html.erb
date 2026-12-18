@@ -1,0 +1,15 @@
+<%# locals: (card:) %>
+<div id="<%= compliment_reward_button_id(card) %>" class="w-full sm:w-auto">
+  <%= button_to t("classrooms.compliment_rewards.titles.#{card.period}"),
+        select_compliment_reward_classroom_path(card.classroom,
+          period: card.period, period_start_on: card.period_start_on),
+        method: :post,
+        form: {
+          data: {
+            action: ("submit->compliment-king-toggle#submit" if card.selection),
+            turbo_submits_with: t("ui.processing")
+          }
+        },
+        aria: { controls: compliment_reward_frame_id(card), expanded: "false" },
+        class: "w-full rounded-lg border border-slate-300 bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200 sm:w-auto" %>
+</div>

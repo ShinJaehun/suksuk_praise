@@ -72,6 +72,7 @@ class DashboardsController < ApplicationController
     )
     @student_rows = result.student_rows
     @summary = result.summary
+    @average_bar_percent = result.average_bar_percent
     set_period_links
 
     @metric_links = METRICS.map do |metric|

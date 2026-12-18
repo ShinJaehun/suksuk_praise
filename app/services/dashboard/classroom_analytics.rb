@@ -1,6 +1,6 @@
 module Dashboard
   class ClassroomAnalytics
-    Result = Struct.new(:student_rows, :summary, keyword_init: true)
+    Result = Struct.new(:student_rows, :summary, :average_bar_percent, keyword_init: true)
 
     METRIC_KEYS = {
       "compliments" => :compliments_count,
@@ -40,12 +40,16 @@ module Dashboard
         }
       end
 
-      add_metric_values!(rows)
+      total_compliments = rows.sum { |row| row[:compliments_count] }
+      average = Compliment.average_count(total_count: total_compliments, student_count: rows.size)
+      average_bar_percent = add_metric_values!(rows, average: average)
 
       Result.new(
         student_rows: rows,
+        average_bar_percent: average_bar_percent,
         summary: {
-          compliments_count: rows.sum { |row| row[:compliments_count] },
+          compliments_count: total_compliments,
+          compliments_average: average,
           issued_count: rows.sum { |row| row[:issued_count] },
           used_count: rows.sum { |row| row[:used_count] },
           zero_compliment_students_count: rows.count { |row| row[:compliments_count].zero? }
@@ -79,14 +83,23 @@ module Dashboard
         .count
     end
 
-    def add_metric_values!(rows)
+    def add_metric_values!(rows, average:)
       maximum = rows.map { |row| row.fetch(metric_key) }.max.to_i
+      compliments = metric_key == :compliments_count
 
       rows.each do |row|
         count = row.fetch(metric_key)
         row[:selected_metric_count] = count
-        row[:bar_percent] = maximum.zero? ? 0 : (count.fdiv(maximum) * 100).round
+        percent = maximum.zero? ? 0 : count.fdiv(maximum) * 100
+        row[:bar_percent] = compliments ? percent : percent.round
+        if compliments
+          row[:above_average_percent] = count > average ? (count - average).fdiv(count) * 100 : 0
+        end
       end
+
+      return unless compliments
+
+      maximum.zero? ? 0 : average.fdiv(maximum) * 100
     end
   end
 end

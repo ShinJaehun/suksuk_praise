@@ -1,6 +1,7 @@
 class Classroom < ApplicationRecord
     MAX_ACTIVE_STUDENTS = 30
     COMPLIMENT_KING_PERIODS = %w[daily weekly monthly].freeze
+    COMPLIMENT_REWARD_PERIODS = %w[weekly monthly].freeze
     MESSAGE_POLICIES = %w[disabled replies_only student_initiated].freeze
 
     has_secure_token :student_login_token
@@ -13,6 +14,7 @@ class Classroom < ApplicationRecord
     has_many :users, through: :classroom_memberships
     has_many :user_coupons, dependent: :destroy
     has_many :compliments, dependent: :destroy
+    has_many :compliment_reward_selections
     has_many :coupon_events
     has_many :user_messages
 
@@ -55,6 +57,20 @@ class Classroom < ApplicationRecord
       return false unless COMPLIMENT_KING_PERIODS.include?(period.to_s)
 
       public_send("#{period}_compliment_king_enabled?")
+    end
+
+    def enabled_compliment_reward_periods
+      COMPLIMENT_REWARD_PERIODS.select { |period| compliment_reward_enabled_for?(period) }
+    end
+
+    def compliment_reward_enabled_for?(period)
+      return false unless COMPLIMENT_REWARD_PERIODS.include?(period.to_s)
+
+      public_send("#{period}_compliment_reward_enabled?")
+    end
+
+    def compliment_reward_selection_available_for?(period, date: Time.zone.today)
+      compliment_reward_enabled_for?(period) && compliment_king_refresh_available_for?(period, date: date)
     end
 
     def compliment_king_refresh_available_for?(period, date: Time.zone.today)
@@ -106,6 +122,7 @@ class Classroom < ApplicationRecord
     def destroyable_without_history?
       !classroom_memberships.student.exists? &&
         !compliments.exists? &&
+        !compliment_reward_selections.exists? &&
         !user_coupons.exists? &&
         !coupon_events.exists? &&
         !user_messages.exists?
