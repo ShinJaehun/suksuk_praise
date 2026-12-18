@@ -1,9 +1,13 @@
-<article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-  <div class="overflow-x-auto rounded-xl bg-gradient-to-b from-blue-50 to-white px-3 py-4">
+<% compact_graph = @y_axis_max < 1000 %>
+<article class="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm sm:p-6">
+  <div class="overflow-x-auto rounded-xl bg-gradient-to-b from-blue-50 to-white py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 sm:px-3 sm:py-4"
+       role="region"
+       tabindex="0"
+       aria-label="<%= t("dashboard.student.weekly_graph.scroll_region") %>">
     <svg viewBox="0 0 500 190"
-         class="h-auto min-w-[560px] w-full"
+         class="<%= class_names("h-auto w-full", compact_graph ? "min-w-[310px] lg:min-w-[560px]" : "min-w-[560px]") %>"
          role="img"
-         aria-label="월요일부터 금요일까지 받은 칭찬과 쿠폰 활동 그래프">
+         aria-label="<%= t("dashboard.student.weekly_graph.label") %>">
       <defs>
         <symbol id="issued-coupon-icon" viewBox="0 0 16 16">
           <path d="M2 7.25h12v7H2z" fill="#10b981" />
@@ -37,7 +41,10 @@
                 y="<%= tick[:y] + 4 %>"
                 text-anchor="end"
                 fill="#94a3b8"
-                class="text-[10px] font-semibold"
+                class="<%= class_names(
+                  "text-[10px] font-semibold max-lg:fill-slate-600",
+                  "max-[480px]:text-[18px] min-[480px]:max-sm:text-[12px] max-sm:translate-x-[6px] max-sm:tracking-tight" => compact_graph
+                ) %>"
                 data-y-axis-tick="<%= tick[:value] %>">
             <%= tick[:value] %>
           </text>
@@ -107,17 +114,26 @@
           <text x="<%= activity[:x] %>"
                 y="145"
                 text-anchor="middle"
-                class="fill-slate-800 text-[11px] font-extrabold">
-            <%= activity[:label] %>요일
+                class="<%= class_names(
+                  "fill-slate-800 text-[11px] font-extrabold",
+                  "max-[480px]:text-[20px] min-[480px]:max-sm:text-[15px] sm:max-lg:text-[12px]" => compact_graph
+                ) %>">
+            <tspan class="lg:hidden"><%= activity[:label] %></tspan><tspan class="hidden lg:inline"><%= activity[:label] %>요일</tspan>
           </text>
           <text x="<%= activity[:x] %>"
                 y="164"
                 text-anchor="middle"
-                class="fill-slate-500 text-[10px] font-semibold">
+                class="<%= class_names(
+                  "fill-slate-500 text-[10px] font-semibold max-lg:fill-slate-600",
+                  "max-[480px]:text-[20px] min-[480px]:max-sm:text-[14px] sm:max-lg:text-[11px]" => compact_graph
+                ) %>">
             <%= activity[:date].strftime("%-m/%-d") %>
           </text>
         </g>
       <% end %>
     </svg>
   </div>
+  <p class="<%= class_names("px-2 pt-2 text-xs text-slate-600", compact_graph ? "min-[360px]:hidden" : "min-[610px]:max-sm:hidden min-[666px]:hidden") %>">
+    <%= t("dashboard.student.weekly_graph.scroll_hint") %>
+  </p>
 </article>

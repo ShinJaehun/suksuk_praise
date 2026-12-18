@@ -1,7 +1,7 @@
 <% bubble_color = class_names(
-  "fill-blue-500" => @metric == "compliments",
-  "fill-emerald-500" => @metric == "issued",
-  "fill-violet-500" => @metric == "used"
+  "fill-blue-500 max-lg:fill-blue-600" => @metric == "compliments",
+  "fill-emerald-500 max-lg:fill-emerald-700" => @metric == "issued",
+  "fill-violet-500 max-lg:fill-violet-600" => @metric == "used"
 ) %>
 
 <table class="activity-calendar" data-calendar-metric="<%= @metric %>">

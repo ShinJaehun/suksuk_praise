@@ -86,7 +86,7 @@ RSpec.describe "Classroom student dashboards", type: :request do
       expect(document.at_css('[data-summary="total-praise"]')["data-count"]).to eq("1")
       expect(document.at_css('[data-summary="held-coupons"]')["data-count"]).to eq("1")
       navigation = document.at_css('nav[aria-label="조회 기간 이동"]')
-      expect(navigation.css("button[disabled]").map(&:text)).to include("다음 달")
+      expect(navigation.css("button[disabled]").map(&:text)).to contain_exactly("이번 달", "다음 달")
 
       get navigation.css("a").find { |link| link.text == "이전 달" }["href"]
       document = Nokogiri::HTML(response.body)
@@ -174,6 +174,8 @@ RSpec.describe "Classroom student dashboards", type: :request do
           get path, params: { period: "month", metric: metric }
           expect(response).to have_http_status(:ok)
           document = Nokogiri::HTML(response.body)
+          expect(document.css('nav[aria-label="조회 기간 선택"] a[aria-current="page"]').map(&:text)).to eq([ "월간" ])
+          expect(document.css('nav[aria-label="달력 지표 선택"] a[aria-current="page"]').map(&:text)).to eq([ I18n.t("dashboard.comparison.#{metric}") ])
           calendar = document.at_css(%([data-calendar-metric="#{metric}"]))
           expect(calendar.css("th").map(&:text)).to eq(%w[일 월 화 수 목 금 토])
           days_with_activity = calendar.css("[data-activity-count]").select { |day| day["data-activity-count"].to_i.positive? }
@@ -186,7 +188,9 @@ RSpec.describe "Classroom student dashboards", type: :request do
           expect(document.at_css('[data-summary="held-coupons"]')["data-count"]).to eq("1")
           expect(calendar.at_css('[data-calendar-date="2026-03-31"]')["data-activity-count"]).to be_nil
           expect(calendar.at_css('[data-calendar-date="2026-04-16"]')["data-activity-count"]).to be_nil
-          expect(calendar.at_css('[data-calendar-date="2026-04-11"] .sr-only').text).to include("기념 공휴일", "봄 휴업일")
+          holiday = calendar.at_css('[data-calendar-date="2026-04-11"]')
+          expect(holiday.at_css('.sr-only').text).to include("기념 공휴일", "봄 휴업일")
+          expect(holiday.at_css('[aria-hidden="true"]').text).to include("기념 공휴일", "봄 휴업일")
           expect(calendar.text).not_to include("다른 학교 휴업일")
           expect(document.at_css("[data-graph-weekday]")).to be_nil
         end
