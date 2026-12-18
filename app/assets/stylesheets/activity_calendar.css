@@ -88,3 +88,51 @@
     font-size: 0.875rem;
   }
 }
+
+@media (width < 64rem) {
+  .activity-calendar th {
+    font-size: 0.8125rem;
+  }
+
+  .activity-calendar__day {
+    padding-inline: 0.0625rem;
+  }
+
+  .activity-calendar__day--saturday {
+    background-color: #eff6ff;
+  }
+
+  .activity-calendar__day--holiday {
+    background-color: #fff1f2;
+  }
+
+  .activity-calendar__day--muted {
+    background-color: transparent;
+  }
+
+  .activity-calendar__day--today {
+    box-shadow: inset 0 0 0 1px #93c5fd;
+  }
+
+  .activity-calendar__visual {
+    height: clamp(2.5rem, 11vw, 4.5rem);
+  }
+
+  .activity-calendar__date {
+    font-size: clamp(0.8125rem, 3.5vw, 0.875rem);
+  }
+
+  .activity-calendar__count,
+  .activity-calendar__holiday,
+  .activity-calendar__closure {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    word-break: keep-all;
+  }
+
+  .activity-calendar__holiday,
+  .activity-calendar__closure {
+    margin-top: 0.25rem;
+    font-weight: 500;
+  }
+}

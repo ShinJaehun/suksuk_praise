@@ -1,10 +1,14 @@
-<%# locals: (links:, label:) %>
-<nav class="flex flex-wrap gap-2" aria-label="<%= label %>">
+<%# locals: (links:, label:, student_layout: false) %>
+<nav class="<%= class_names(
+      "flex flex-wrap gap-2",
+      "max-lg:grid max-lg:w-full max-lg:max-w-sm max-lg:grid-cols-3" => student_layout
+    ) %>" aria-label="<%= label %>">
   <% links.each do |link| %>
     <%= link_to link[:label], link[:path],
           aria: { current: ("page" if link[:active]) },
           class: class_names(
             "rounded-full px-3 py-1.5 text-sm font-semibold",
+            "max-lg:inline-flex max-lg:min-h-11 max-lg:items-center max-lg:justify-center max-lg:px-1 max-lg:text-center" => student_layout,
             "bg-blue-600 text-white" => link[:active] && link[:key] == "compliments",
             "bg-emerald-600 text-white" => link[:active] && link[:key] == "issued",
             "bg-violet-600 text-white" => link[:active] && link[:key] == "used",

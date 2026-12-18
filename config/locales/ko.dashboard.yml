@@ -32,9 +32,17 @@ ko:
         label: "주간 이동"
         previous: "이전 주 보기"
         next: "다음 주 보기"
+      weekly_graph:
+        label: "월요일부터 금요일까지 받은 칭찬과 쿠폰 활동 그래프"
+        scroll_region: "주간 활동 그래프 스크롤 영역"
+        scroll_hint: "그래프를 좌우로 밀어 확인하세요."
       summary:
         total_praise: "지금까지 받은 칭찬"
         held_coupons: "보유 쿠폰"
+        mobile:
+          total_praise: "누적 칭찬"
+          issued: "받은 쿠폰"
+          used: "사용한 쿠폰"
         weekly:
           praise: "일주일 동안 받은 칭찬"
           issued: "일주일 동안 받은 쿠폰"

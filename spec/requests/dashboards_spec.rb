@@ -363,6 +363,10 @@ RSpec.describe 'Dashboards', type: :request do
       expect(document.at_css('[data-summary="weekly-used-coupons"]')['data-count']).to eq('4')
       graph = document.at_css('svg[aria-label="월요일부터 금요일까지 받은 칭찬과 쿠폰 활동 그래프"]')
       expect(graph).to be_present
+      scroll_region = graph.ancestors('div[role="region"]').first
+      expect(scroll_region).to be_present
+      expect(scroll_region["tabindex"]).to eq("0")
+      expect(scroll_region["aria-label"]).to eq(I18n.t("dashboard.student.weekly_graph.scroll_region"))
       expect(graph.at_css('[data-graph-series="praise"]')['stroke']).to eq('#3b82f6')
       expect(graph.css('[data-graph-point="praise"]').count).to eq(5)
       expect(graph.css('[data-y-axis-tick]').map do |tick|

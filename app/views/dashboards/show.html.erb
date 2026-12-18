@@ -1,4 +1,4 @@
-<section class="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+<section class="<%= class_names("mx-auto w-full max-w-6xl space-y-6 py-6 lg:px-8", "px-4 sm:px-6" => !current_user.student?) %>">
   <div>
     <h1 class="text-2xl font-extrabold tracking-tight text-slate-900"><%= t("dashboard.title") %></h1>
   </div>

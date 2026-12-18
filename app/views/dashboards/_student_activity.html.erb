@@ -1,10 +1,11 @@
-<nav class="flex flex-wrap gap-2" aria-label="<%= t("dashboard.student.period_selection") %>">
+<nav class="grid grid-cols-2 gap-2 max-lg:max-w-sm lg:flex lg:flex-wrap" aria-label="<%= t("dashboard.student.period_selection") %>">
   <% @student_period_paths.each do |period, path| %>
     <% active = period == @student_dashboard_period %>
     <%= link_to t("dashboard.filters.#{period}"), path,
           aria: { current: ("page" if active) },
           class: class_names(
             "rounded-full px-3 py-1.5 text-sm font-semibold",
+            "max-lg:inline-flex max-lg:min-h-11 max-lg:items-center max-lg:justify-center",
             "bg-blue-600 text-white" => active,
             "bg-slate-100 text-slate-700 hover:bg-slate-200" => !active
           ) %>
@@ -13,17 +14,17 @@
 
 <% monthly = @student_dashboard_period == "month" %>
 <% if monthly %>
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <h2 class="text-2xl font-extrabold text-slate-800 sm:text-3xl">
+  <div class="flex flex-wrap items-center justify-between gap-3 max-lg:flex-col max-lg:items-start">
+    <h2 class="text-xl font-extrabold text-slate-800 sm:text-2xl lg:text-3xl">
       <%= t("schools.calendar.month_title", year: @period_start.year, month: @period_start.month) %>
     </h2>
-    <%= render "dashboards/period_navigation", links: @period_links %>
+    <%= render "dashboards/period_navigation", links: @period_links, student_layout: true %>
   </div>
 <% else %>
-  <nav class="flex items-center justify-between gap-4" aria-label="<%= t("dashboard.student.week_navigation.label") %>">
-    <% arrow_class = "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xl font-bold text-slate-700 hover:bg-slate-200" %>
+  <nav class="flex items-center justify-between gap-2 lg:gap-4" aria-label="<%= t("dashboard.student.week_navigation.label") %>">
+    <% arrow_class = "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xl font-bold text-slate-700 hover:bg-slate-200 lg:h-10 lg:w-10" %>
     <%= link_to "←", @previous_week_path, aria: { label: t("dashboard.student.week_navigation.previous") }, class: arrow_class %>
-    <p class="text-center text-2xl font-extrabold text-slate-800 sm:text-3xl">
+    <p class="min-w-0 text-center text-base font-extrabold text-slate-800 sm:text-2xl lg:text-3xl">
       <%= t("dashboard.period_range", start_date: l(@period_start, format: :student_dashboard), end_date: l(@period_end, format: :student_dashboard)) %>
     </p>
     <%= link_to "→", @next_week_path, aria: { label: t("dashboard.student.week_navigation.next") }, class: arrow_class %>
@@ -31,20 +32,32 @@
 <% end %>
 
 <% summary_period = monthly ? "monthly" : "weekly" %>
-<div class="overflow-x-auto">
-  <div class="min-w-[760px] rounded-xl border border-slate-200 bg-white shadow-sm">
-    <dl class="grid grid-cols-5 divide-x divide-slate-200">
+<div class="lg:overflow-x-auto">
+  <div class="rounded-xl border border-slate-200 bg-white shadow-sm max-lg:overflow-hidden lg:min-w-[760px]">
+    <dl class="grid grid-cols-6 gap-px bg-slate-200 lg:grid-cols-5 lg:gap-0 lg:divide-x lg:divide-slate-200 lg:bg-white">
       <% [
-        ["total-praise", "total_praise", :total_praise_count],
-        ["#{summary_period}-praise", "#{summary_period}.praise", :praise_count],
-        ["held-coupons", "held_coupons", :held_coupon_count],
-        ["#{summary_period}-issued-coupons", "#{summary_period}.issued", :issued_coupon_count],
-        ["#{summary_period}-used-coupons", "#{summary_period}.used", :used_coupon_count]
-      ].each do |key, label, count_key| %>
+        ["total-praise", "total_praise", :total_praise_count, "dashboard.student.summary.mobile.total_praise"],
+        ["#{summary_period}-praise", "#{summary_period}.praise", :praise_count, "dashboard.summary.compliments"],
+        ["held-coupons", "held_coupons", :held_coupon_count, nil],
+        ["#{summary_period}-issued-coupons", "#{summary_period}.issued", :issued_coupon_count, "dashboard.student.summary.mobile.issued"],
+        ["#{summary_period}-used-coupons", "#{summary_period}.used", :used_coupon_count, "dashboard.student.summary.mobile.used"]
+      ].each_with_index do |(key, label, count_key, mobile_label_key), index| %>
         <% count = @student_dashboard_summary.fetch(count_key) %>
-        <div class="px-4 py-3" data-summary="<%= key %>" data-count="<%= count %>">
-          <dt class="text-xs font-medium leading-tight text-slate-500"><%= t("dashboard.student.summary.#{label}") %></dt>
-          <dd class="mt-1 text-lg font-extrabold text-slate-900"><%= count %></dd>
+        <div class="<%= class_names(
+              "min-w-0 bg-white px-2 py-3 lg:col-span-1 lg:px-4",
+              "max-lg:flex max-lg:flex-col max-lg:justify-between",
+              "col-span-3" => index < 2,
+              "col-span-2" => index >= 2
+            ) %>" data-summary="<%= key %>" data-count="<%= count %>">
+          <dt class="text-xs font-medium leading-tight text-slate-500 max-lg:break-keep max-lg:[overflow-wrap:anywhere]">
+            <% if mobile_label_key %>
+              <span class="lg:hidden" aria-hidden="true"><%= t(mobile_label_key) %></span>
+              <span class="sr-only lg:not-sr-only"><%= t("dashboard.student.summary.#{label}") %></span>
+            <% else %>
+              <%= t("dashboard.student.summary.#{label}") %>
+            <% end %>
+          </dt>
+          <dd class="mt-1 text-lg font-extrabold text-slate-900 max-lg:tabular-nums max-lg:[overflow-wrap:anywhere]"><%= count %></dd>
         </div>
       <% end %>
     </dl>
@@ -52,8 +65,8 @@
 </div>
 
 <% if monthly %>
-  <section class="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-    <%= render "dashboards/metric_navigation", links: @metric_links, label: t("dashboard.calendar.metric_navigation") %>
+  <section class="space-y-3 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm sm:space-y-5 sm:p-6">
+    <%= render "dashboards/metric_navigation", links: @metric_links, label: t("dashboard.calendar.metric_navigation"), student_layout: true %>
     <%= render "dashboards/monthly_activity_calendar" %>
   </section>
 <% else %>
