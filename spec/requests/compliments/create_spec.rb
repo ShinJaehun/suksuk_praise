@@ -244,7 +244,7 @@ RSpec.describe 'Compliments#create', type: :request do
       expect(document.at_css(%(##{alerts_id} [data-alert-kind="coupon"]:not(.hidden)))).to be_present
       expect(document.at_css('[data-compliment-feedback-target="success"]')).to be_nil
       expect(document.at_css('audio[data-compliment-feedback-target="audio"]')['src']).to match(%r{/retro_coin(?:-[a-f0-9]+)?\.wav\z})
-      expect(document.at_css('[data-compliment-feedback-target="soundToggle"]')['aria-pressed']).to eq('true')
+      expect(document.at_css('[data-compliment-feedback-target="soundToggle"]')).to be_nil
 
       travel_to Time.zone.local(2026, 4, 7, 10, 0, 0) do
         create(:compliment, classroom: classroom, giver: teacher, receiver: student, given_at: 1.day.ago)

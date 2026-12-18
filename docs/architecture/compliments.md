@@ -66,7 +66,7 @@ end
 
 트랜잭션이 성공하면 Turbo 응답은 학생 카드의 칭찬 수 갱신에 칭찬 ID가 포함된 일회용 신호를 삽입한다. 교실의 `compliment-feedback` Stimulus 컨트롤러가 신호를 제거한 뒤 숫자 확대와 `+1`을 표시한다. 이미 처리한 칭찬 ID는 다시 실행하지 않으며, 신호와 `+1`은 Turbo 캐시에서 제외한다. 중복 거부와 트랜잭션 롤백 응답은 신호 없이 기존 부분 갱신을 유지한다.
 
-효과음은 Sprockets manifest에 등록한 `retro_coin.wav`를 `asset_path`로 제공한다. 브라우저의 `localStorage`에 ON/OFF를 저장하고, 교실 화면의 오디오 요소 하나에서 재생한다. 재생 중에는 추가 재생을 건너뛰며, 브라우저가 재생을 차단해도 칭찬 수 갱신과 시각적 피드백은 계속 진행한다.
+효과음은 Sprockets manifest에 등록한 `retro_coin.wav`를 `asset_path`로 제공하고, 교실 화면의 오디오 요소 하나에서 재생한다. 교실 설정 화면에서 ON/OFF를 변경하면 브라우저의 `localStorage` 키 `suksuk-praise:compliment-sound`에 `on` 또는 `off`를 즉시 저장한다. 기본값은 ON이며 교실 화면과 설정 화면의 Stimulus 연결 시 저장된 설정을 다시 읽는다. 재생 중에는 추가 재생을 건너뛰며, 브라우저가 재생을 차단해도 칭찬 수 갱신과 시각적 피드백은 계속 진행한다.
 
 ---
 

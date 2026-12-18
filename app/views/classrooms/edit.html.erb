@@ -19,6 +19,29 @@
 
   <%= render "classrooms/form", classroom: @classroom, submit_label: t("classrooms.edit.submit") %>
 
+  <% if policy(@classroom).create_compliment? %>
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" data-controller="compliment-feedback">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="space-y-1">
+          <h2 class="text-base font-semibold text-slate-900"><%= t("classrooms.show.compliment_sound") %></h2>
+          <p class="text-sm text-slate-500"><%= t("classrooms.edit.compliment_sound_hint") %></p>
+        </div>
+        <button type="button" role="switch" aria-checked="true" aria-label="<%= t("classrooms.show.compliment_sound") %>"
+                data-compliment-feedback-target="soundToggle"
+                data-action="compliment-feedback#toggleSound"
+                class="group inline-flex min-h-11 items-center gap-3 self-start rounded-lg px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 sm:self-auto">
+          <span aria-hidden="true" class="inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-slate-500 p-1 transition-colors group-aria-checked:bg-emerald-600 motion-reduce:transition-none">
+            <span class="h-5 w-5 rounded-full bg-white shadow-sm transition-transform group-aria-checked:translate-x-5 motion-reduce:transition-none"></span>
+          </span>
+          <span aria-hidden="true" class="min-w-8 text-left text-sm font-semibold text-slate-600 group-aria-checked:text-emerald-700">
+            <span class="hidden group-aria-checked:inline"><%= t("classrooms.show.compliment_sound_on") %></span>
+            <span class="group-aria-checked:hidden"><%= t("classrooms.show.compliment_sound_off") %></span>
+          </span>
+        </button>
+      </div>
+    </section>
+  <% end %>
+
   <% if policy(@classroom).destroy? %>
     <section class="rounded-2xl border border-rose-200 bg-rose-50 p-5 shadow-sm">
       <div class="mb-4">
