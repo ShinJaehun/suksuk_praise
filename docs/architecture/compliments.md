@@ -35,6 +35,7 @@ end
 
 ### admin
 - 전체 조회/관리 가능(정책에 따라)
+- 활성 학교의 현재 학급에서 학생이 오늘 받은 가장 최근 칭찬 1개를 취소할 수 있다.
 
 ### student
 - 직접 칭찬 생성 불가
@@ -51,6 +52,15 @@ end
 3. 중복 요청 방지 로직 적용
 4. 트랜잭션으로 `Compliment` 생성
 5. `receiver.increment!(:points)` 로 학생 점수 증가
+
+### 당일 칭찬 지급 취소
+
+- global admin만 학생 개인 화면의 공통 프로필 카드에서 `칭찬 취소` 버튼을 사용할 수 있다. 교실 학생 카드에는 취소 버튼을 표시하지 않는다. 학생에게 현재 학급의 active student membership이 필요하며 오늘 받은 칭찬이 없으면 버튼을 비활성화한다.
+- `DELETE /classrooms/:classroom_id/students/:student_id/compliments/:id`는 `ClassroomPolicy#cancel_compliment?`로 권한을 확인한다. URL 학급과 학생을 기준으로 Rails `Time.zone.today.all_day`의 칭찬을 `given_at DESC, id DESC` 순서로 조회한다. 최신 record ID가 요청 ID와 일치하는 경우에만 삭제할 수 있다. 이전 날짜, 다른 학생·학급, 이미 취소됐거나 최근 칭찬이 변경된 요청은 거부한다.
+- `Compliment.cancel_latest_today!`는 기존 지급과 같은 classroom row를 잠그고 active membership과 학생을 잠근 뒤 대상과 points를 재검증한다. PostgreSQL의 `FOR NO KEY UPDATE`를 사용하여 지급 잠금과 직렬화하면서 쿠폰 이벤트의 classroom 외래 키 확인을 허용한다. points가 0 이하이거나 `nil`이면 취소를 거부한다. `destroy!`와 `receiver.decrement!(:points)`를 하나의 트랜잭션에서 수행하며 연결된 활동 메모도 기존 `dependent: :destroy`에 따라 함께 삭제한다. 실패하면 전체 변경을 롤백한다.
+- 칭찬 활동 메모 생성은 같은 classroom lock 안에서 원본 칭찬을 다시 조회한 후 저장한다. 취소와 동시에 이전 원본에 연결된 메모가 새로 생성되는 상황을 방지한다.
+- 기존 지급 Turbo 응답은 개인 화면의 취소 버튼도 갱신한다. 취소 요청의 HTML 및 Turbo 응답은 동일 학생의 개인 페이지로 303 redirect하여 KPI, 활동 기록, 기간별 집계를 다시 조회한다. 허용된 현재 학생의 페이지 경로만 반환하며, 그 외에는 해당 학생의 기본 상세 페이지로 이동한다.
+- 이미 발급된 쿠폰이나 쿠폰 이벤트는 유지한다. 기존 지급 중복 방지 규칙을 유지하며, 취소한 record는 별도의 이력으로 저장하지 않는다. 취소 후 칭찬왕 집계는 기존 조회 규칙에 따라 계산한다.
 
 ### 교실 학생 카드 피드백
 
@@ -117,6 +127,8 @@ end
 - 중복 요청 방지 동작
 - 칭찬 생성 시 points가 정확히 1 증가하는지
 - 실패 시 칭찬 생성과 points 증가가 함께 롤백되는지
+- global admin의 당일 최신 칭찬 취소, 중복·오래된 요청 차단, points 불일치 및 삭제 실패 시 칭찬·points·활동 메모가 함께 보존되는지
+- 동시에 취소하거나 지급과 취소가 겹쳐도 최신 칭찬 ID 검증과 점수 갱신이 일관되게 수행되는지
 
 ---
 
@@ -135,7 +147,6 @@ end
 ## 9. Open Questions
 
 - admin의 칭찬 생성 권한 범위 문구는 현재 코드 기준 확인 필요.
-- 칭찬 취소/삭제 시 points 보정 규칙이 필요한가?
 
 ## 10. 문서 유지 원칙
 

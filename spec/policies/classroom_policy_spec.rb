@@ -120,6 +120,7 @@ RSpec.describe ClassroomPolicy do
       expect(policy.update?).to eq(true)
       expect(policy.manage_members?).to eq(false)
       expect(policy.create_compliment?).to eq(false)
+      expect(policy.cancel_compliment?).to eq(false)
       expect(policy.refresh_compliment_king?).to eq(false)
       expect(policy.draw_coupon?).to eq(false)
       expect(policy.destroy?).to eq(false)
@@ -132,9 +133,30 @@ RSpec.describe ClassroomPolicy do
       expect(policy.update?).to eq(true)
       expect(policy.manage_members?).to eq(true)
       expect(policy.create_compliment?).to eq(true)
+      expect(policy.cancel_compliment?).to eq(false)
       expect(policy.refresh_compliment_king?).to eq(true)
       expect(policy.draw_coupon?).to eq(true)
       expect(policy.destroy?).to eq(false)
+    end
+  end
+
+  describe "#cancel_compliment?" do
+    let(:classroom) { create(:classroom) }
+
+    it "permits only a global admin in an active school" do
+      admin = create(:user, :admin)
+      teacher = create(:user, :teacher)
+      student = create(:user, :student)
+      create(:classroom_membership, classroom: classroom, user: teacher, role: "teacher")
+      create(:classroom_membership, classroom: classroom, user: student, role: "student")
+
+      expect(described_class.new(admin, classroom).cancel_compliment?).to eq(true)
+      [ teacher, student, nil ].each do |user|
+        expect(described_class.new(user, classroom).cancel_compliment?).to eq(false)
+      end
+
+      classroom.school.update!(active: false)
+      expect(described_class.new(admin, classroom).cancel_compliment?).to eq(false)
     end
   end
 

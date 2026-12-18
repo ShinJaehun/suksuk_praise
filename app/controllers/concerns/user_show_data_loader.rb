@@ -7,6 +7,9 @@ module UserShowDataLoader
     compliments_scope = policy_scope(Compliment).where(receiver_id: user.id)
     compliments_scope = compliments_scope.where(classroom_id: classroom.id) if classroom
     @compliments = compliments_scope.includes(:giver, :classroom).order(given_at: :desc)
+    today_compliments = compliments_scope.given_on(Time.zone.today)
+    @can_cancel_compliment = classroom.present? && policy(classroom).cancel_compliment? &&
+      classroom.classroom_memberships.student.active.exists?(user_id: user.id)
 
     messages_scope = policy_scope(UserMessage)
     @message_threads =
@@ -39,11 +42,14 @@ module UserShowDataLoader
 
     @kpi_counts = {
       points: user.points,
-      today_compliments: compliments_scope.where(given_at: Time.zone.today.all_day).count,
+      today_compliments: today_compliments.count,
       issued_count: @coupons.size,
       today_issued_coupons: coupons_scope.where(issued_at: Time.zone.today.all_day).count,
       used_coupons: coupons_scope.where(status: "used").count
     }
+    @latest_today_compliment = if @can_cancel_compliment && @kpi_counts[:today_compliments].positive?
+      today_compliments.latest_first.first
+    end
 
     return unless include_recent_issued
 

@@ -1,0 +1,17 @@
+<%# locals: (classroom:, user:, latest_today_compliment:) %>
+<div id="<%= dom_target(classroom, user, :compliment_cancellation) %>" class="inline-flex">
+  <% button_class = "inline-flex items-center rounded-lg border border-rose-300 bg-white px-3 py-2 text-sm font-semibold text-rose-700 shadow-sm transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-400 disabled:shadow-none" %>
+  <% if latest_today_compliment %>
+    <%= button_to t("compliments.destroy.button"),
+          classroom_student_compliment_path(classroom, user, latest_today_compliment),
+          method: :delete,
+          form: {
+            class: "inline-flex",
+            data: { turbo_confirm: t("compliments.destroy.confirm") }
+          },
+          data: { turbo_submits_with: t("ui.processing") },
+          class: button_class %>
+  <% else %>
+    <%= tag.button t("compliments.destroy.button"), type: "button", disabled: true, class: button_class %>
+  <% end %>
+</div>

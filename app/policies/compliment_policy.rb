@@ -45,7 +45,7 @@ class ComplimentPolicy < ApplicationPolicy
   end
 
   def destroy?
-    update?
+    record.classroom.present? && ClassroomPolicy.new(user, record.classroom).cancel_compliment?
   end
 
   private

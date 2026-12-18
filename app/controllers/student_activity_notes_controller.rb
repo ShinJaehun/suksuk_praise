@@ -19,12 +19,16 @@ class StudentActivityNotesController < ApplicationController
   end
 
   def create
-    @note = @source.student_activity_notes.build(note_params)
-    @note.author = current_user
-    authorize @note, :create?
-    prepare_return_to
+    saved = if @source.is_a?(Compliment)
+      @source.classroom.with_lock(requires_new: true) do
+        @source.reload
+        save_note
+      end
+    else
+      save_note
+    end
 
-    if @note.save
+    if saved
       respond_with_panel(t("student_activity_notes.notices.created"))
     else
       render :new, formats: :html, status: :unprocessable_content
@@ -58,6 +62,14 @@ class StudentActivityNotesController < ApplicationController
   end
 
   private
+
+  def save_note
+    @note = @source.student_activity_notes.build(note_params)
+    @note.author = current_user
+    authorize @note, :create?
+    prepare_return_to
+    @note.save
+  end
 
   def set_source
     source_class = SOURCE_CLASSES.fetch(params[:source_type]) { raise ActiveRecord::RecordNotFound }

@@ -289,6 +289,26 @@ RSpec.describe 'Compliments#create', type: :request do
       expect(signal['data-compliment-id']).to eq(Compliment.find_by!(compliment_preset: preset).id.to_s)
     end
 
+    it 'refreshes the admin cancellation button with the newly issued compliment ID' do
+      sign_in create(:user, :admin)
+      get classroom_student_path(classroom, student)
+      cancellation_id = dom_target(classroom, student, :compliment_cancellation)
+      expect(Nokogiri::HTML(response.body).at_css("##{cancellation_id} button[disabled]")).to be_present
+
+      post classroom_compliments_path(classroom),
+           params: { compliment: { receiver_id: student.id } },
+           headers: { 'ACCEPT' => 'text/vnd.turbo-stream.html' }
+
+      expect(response).to have_http_status(:ok)
+      latest = Compliment.find_by!(classroom: classroom, receiver: student)
+      replacement = Nokogiri::HTML.fragment(response.body).at_css(
+        %(turbo-stream[action="replace"][target="#{cancellation_id}"] template)
+      )
+      expect(replacement).to be_present
+      expect(replacement.at_css('form')['action']).to eq(classroom_student_compliment_path(classroom, student, latest))
+      expect(replacement.at_css('button[disabled]')).to be_nil
+    end
+
     it 'shows the custom compliment button only when the current user has active presets' do
       custom_compliment_path = new_classroom_compliment_path(classroom)
       sign_in teacher

@@ -108,6 +108,7 @@
 - teacher/admin은 교실 맥락에서 학생에게 compliment를 생성할 수 있다.
 - student, guest, 담당 범위 밖 teacher는 compliment를 생성할 수 없다.
 - compliment 생성 시 receiver 학생의 points가 증가한다.
+- global admin은 학생 개인 화면에서 현재 학급의 학생이 오늘 받은 최신 칭찬 1개를 취소할 수 있다. 칭찬, 연결된 활동 메모의 삭제와 points 1 감소를 같은 트랜잭션에서 수행하며 이미 발급된 쿠폰은 유지한다. 세부 규칙은 [칭찬 구조](compliments.md)를 따른다.
 - 맞춤 칭찬은 구체적인 칭찬 사유가 붙은 일반 `Compliment`이며, 일반 칭찬과 모든 칭찬 집계·칭찬왕·쿠폰 정책이 동일하다.
 - 맞춤 칭찬 preset은 교실 설정이 아니라 teacher/admin 사용자 개인의 자주 쓰는 칭찬 문구이며, 사용자별 active preset은 최대 5개다.
 - 같은 사용자는 자신이 담당하거나 admin 권한으로 접근 가능한 모든 교실에서 같은 preset을 사용하고, 같은 교실의 여러 담당 교사는 각자 자신의 preset만 사용한다.
@@ -208,6 +209,7 @@
 - nav pills는 쿠폰 관리, 한눈에 보기, 활동 기록, 학생 메시지 순서이며 현재 페이지를 active 상태로 표시한다.
 - 학생도 하위 페이지 이동 nav pills를 사용할 수 있다. `message_policy`가 `disabled`이면 학생 메시지 버튼은 표시하지 않는다.
 - teacher/admin에게는 학생 정보·PIN 수정, 칭찬하기, 교실로 돌아가기 관리 버튼이 추가로 노출된다. 쿠폰 지급 버튼은 쿠폰 관리 페이지에서 권한이 있을 때만 표시된다.
+- global admin의 활성 학교·active 학생 개인 화면에는 칭찬 취소 버튼을 표시하며, 오늘 받은 칭찬이 없으면 비활성화한다.
 - student에게는 teacher/admin 관리 버튼이 노출되지 않는다.
 - 담당 범위 밖 teacher의 접근은 차단하고 admin은 전역 범위에서 접근할 수 있다.
 
