@@ -3,6 +3,24 @@ require 'rails_helper'
 RSpec.describe CouponDraw::Issue, type: :service do
   include ActiveSupport::Testing::TimeHelpers
 
+  describe '.weighted_pick_from_scope' do
+    it 'reserves exactly one integer pivot for a template with weight one' do
+      teacher = create(:user, :teacher)
+      first = create(:coupon_template, created_by: teacher, weight: 17)
+      rare = create(:coupon_template, created_by: teacher, weight: 1)
+      last = create(:coupon_template, created_by: teacher, weight: 90)
+      scope = CouponTemplate.personal_for(teacher).active.order(:id)
+
+      allow(described_class).to receive(:rand).with(108).and_return(0, 16, 17, 18, 107)
+
+      expect(described_class.weighted_pick_from_scope(scope)).to eq(first)
+      expect(described_class.weighted_pick_from_scope(scope)).to eq(first)
+      expect(described_class.weighted_pick_from_scope(scope)).to eq(rare)
+      expect(described_class.weighted_pick_from_scope(scope)).to eq(last)
+      expect(described_class.weighted_pick_from_scope(scope)).to eq(last)
+    end
+  end
+
   describe '.call' do
     it 'requires a target user id' do
       teacher = create(:user, :teacher)

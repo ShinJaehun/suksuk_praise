@@ -22,8 +22,8 @@ ko:
       adopt_all_from_library: "모두 내 쿠폰에 추가"
       rebalance_personal: "가중치 균등 분배"
       rebalance_library: "가중치 균등 분배"
-      decrease_weight: "가중치 10 낮추기"
-      increase_weight: "가중치 10 높이기"
+      decrease_weight: "가중치 %{amount} 낮추기"
+      increase_weight: "가중치 %{amount} 높이기"
       remove_image: "이미지 삭제"
       delete_coupon: "쿠폰 삭제"
     status:
@@ -40,8 +40,6 @@ ko:
       zero_weight_cannot_activate: "가중치가 0이면 활성화할 수 없어요"
     form:
       title: "쿠폰명"
-      weight: "가중치(1~100)"
-      active: "활성"
       image: "이미지"
       image_preview_alt: "쿠폰 이미지 미리보기"
     new:
@@ -49,7 +47,6 @@ ko:
       library_title: "라이브러리에 추가"
     edit:
       title: "쿠폰 수정"
-      delete_warning: "삭제는 되돌릴 수 없어요."
     flash:
       created: "쿠폰을 만들었습니다."
       updated: "쿠폰을 수정했습니다."
@@ -64,7 +61,12 @@ ko:
       image_removed: "이미지를 삭제했습니다."
       adopt_all: "추천 세트에서 새 쿠폰 %{created_count}개를 추가했습니다. %{skipped_count}개는 건너뛰고, %{image_copy_failed_count}개는 이미지 복제에 실패했습니다."
       adopt_all_nothing: "새로 추가한 쿠폰이 없습니다. %{skipped_count}개는 건너뛰고, %{image_copy_failed_count}개는 이미지 복제에 실패했습니다."
+      weight_changed: "가중치를 %{weight}로 변경했어요."
+      weight_deactivated: "가중치를 0으로 내려 비활성화했습니다."
+      library_weight_changed: "라이브러리 가중치를 %{weight}로 변경했습니다."
+      personal_rebalanced: "활성 쿠폰을 균등 분배했습니다."
       library_rebalanced: "라이브러리 활성 쿠폰 가중치를 균등 분배했습니다."
+      too_many_active: "활성 쿠폰이 100개를 초과하여 가중치를 균등 분배할 수 없습니다."
     confirm:
       delete: "정말 삭제할까요? 복구할 수 없습니다."
       remove_image: "업로드한 이미지를 삭제할까요?"

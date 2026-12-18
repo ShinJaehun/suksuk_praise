@@ -129,10 +129,10 @@
 |---|---|---|---|---|---|
 | `CouponTemplatesController#index` | `CouponTemplatePolicy#index?` | 가능 | 가능 | 불가 | personal은 `policy_scope`, library는 `library_scope` 사용 |
 | `CouponTemplatesController#new` | `CouponTemplatePolicy#create?` | 가능 | 가능 | 불가 | teacher는 personal만 가능 |
-| `CouponTemplatesController#create` | `CouponTemplatePolicy#create?` | 가능 | 가능 | 불가 | controller가 teacher의 bucket을 personal로 강제 |
+| `CouponTemplatesController#create` | `CouponTemplatePolicy#create?` | 가능 | 가능 | 불가 | teacher의 bucket은 personal로 강제. 두 버킷 모두 가중치 0, 비활성으로 생성 |
 | `CouponTemplatesController#edit` | `CouponTemplatePolicy#update?` | 가능 | 본인 personal만 가능 | 불가 |  |
-| `CouponTemplatesController#update` | `CouponTemplatePolicy#update?` | 가능 | 본인 personal만 가능 | 불가 | teacher는 실제 반영 속성이 `title`로 제한됨 |
-| `CouponTemplatesController#toggle_active` | `CouponTemplatePolicy#toggle_active?` | 가능 | 본인 personal만 가능 | 불가 |  |
+| `CouponTemplatesController#update` | `CouponTemplatePolicy#update?` | 가능 | 본인 personal만 가능 | 불가 | 모든 버킷에서 `title`, `image`만 변경 가능 |
+| `CouponTemplatesController#toggle_active` | `CouponTemplatePolicy#toggle_active?` | 가능 | 본인 personal만 가능 | 불가 | 가중치가 양수일 때만 활성화 허용 |
 | `CouponTemplatesController#destroy` | `CouponTemplatePolicy#destroy?` | 가능 | 본인 personal만 가능 | 불가 | 발급 이력 있으면 삭제 대신 비활성화 |
 | `CouponTemplatesController#bump_weight` | `CouponTemplatePolicy#bump_weight?` | 가능 | 본인 personal만 가능 | 불가 | admin은 library도 조정 가능 |
 | `CouponTemplatesController#adopt` | `CouponTemplatePolicy#adopt?` | 가능 | 가능 | 불가 | source는 `library_scope`에서만 선택 가능 |

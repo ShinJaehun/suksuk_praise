@@ -43,6 +43,21 @@ RSpec.describe CouponTemplates::AutoAdopter, type: :service do
     expect(personal.default_image_key).to eq(source.default_image_key)
   end
 
+  it "copies active library coupons as inactive personal coupons with zero weight" do
+    admin = create(:user, :admin)
+    sources = [ 1, 100 ].map do |weight|
+      create(:coupon_template, created_by: admin, bucket: "library", active: true, weight: weight)
+    end
+    teacher = create(:user, :teacher)
+
+    described_class.setup_for_teacher!(teacher)
+
+    sources.each do |source|
+      personal = CouponTemplate.find_by!(created_by: teacher, source_template: source)
+      expect(personal).to have_attributes(bucket: "personal", active: false, weight: 0)
+    end
+  end
+
   it "does not change an onboarded personal coupon when the source changes later" do
     admin = create(:user, :admin)
     source = create(

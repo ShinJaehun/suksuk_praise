@@ -6,6 +6,10 @@ class CouponTemplatesController < ApplicationController
                 only: %i[edit update toggle_active adopt destroy bump_weight remove_image]
   before_action :set_form_mode, only: %i[new edit]
 
+  rescue_from CouponTemplates::WeightBalancer::TooManyActiveTemplates do
+    reload_personal_and_flash!(t("coupon_templates.flash.too_many_active"), type: :alert)
+  end
+
   def index
     authorize CouponTemplate
 
@@ -20,21 +24,11 @@ class CouponTemplatesController < ApplicationController
     authorize CouponTemplate
     @bucket = current_user.admin? && params[:bucket] == "library" ? "library" : "personal"
 
-    # bucket에 따라 기본값을 다르게 설정한다.
-    # - library: 관리자가 바로 사용할 수 있도록 active=true, weight=50 (기존 동작 유지)
-    # - personal: 기본은 비활성/가중치 0에서 시작 → 저장 후 목록에서 버튼으로 조정
-    default_attrs =
-      if @bucket == "library"
-        { active: true,  weight: 50 }
-      else
-        { active: false, weight: 0 }
-      end
-
     @coupon_template = CouponTemplate.new(
-      default_attrs.merge(
-        bucket: @bucket,
-        created_by_id: current_user.id
-      )
+      bucket: @bucket,
+      created_by_id: current_user.id,
+      active: false,
+      weight: 0
     )
 
     render layout: false if turbo_frame_request?
@@ -55,14 +49,11 @@ class CouponTemplatesController < ApplicationController
     @coupon_template = CouponTemplate.new(
       coupon_template_params.merge(
         created_by_id: current_user.id,
-        bucket: bucket
+        bucket: bucket,
+        active: false,
+        weight: 0
       )
     )
-
-    if bucket == "personal"
-      @coupon_template.active = false
-      @coupon_template.weight = 0
-    end
 
     if @coupon_template.save
       message = t("coupon_templates.flash.created")
@@ -111,18 +102,7 @@ class CouponTemplatesController < ApplicationController
   def update
     authorize @coupon_template
 
-    # 편집 정책:
-    # - library(관리자용): title/weight/active 모두 수정 가능
-    # - personal(교사용): title/image만 수정, weight/active는 버튼/토글로만 조정
-    attrs = coupon_template_params
-
-    if @coupon_template.bucket == "personal"
-      # personal 세트에서는 title/image만 허용
-      # (permit 반환값은 ActionController::Parameters 이므로 slice 사용 가능)
-      attrs = attrs.slice(:title, :image)
-    end
-
-    if @coupon_template.update(attrs)
+    if @coupon_template.update(coupon_template_params)
       message = t("coupon_templates.flash.updated")
 
       load_personal!
@@ -153,7 +133,12 @@ class CouponTemplatesController < ApplicationController
   def toggle_active
     authorize @coupon_template
 
-    @coupon_template.update!(active: !@coupon_template.active)
+    toggled = @coupon_template.with_lock do
+      next false unless @coupon_template.can_toggle_active?
+
+      @coupon_template.update!(active: !@coupon_template.active?)
+    end
+    return head :unprocessable_content unless toggled
 
     load_personal!
 
@@ -296,40 +281,33 @@ class CouponTemplatesController < ApplicationController
   def bump_weight
     authorize @coupon_template
 
-    amount  = params[:amount].to_i
-    snapped = ((@coupon_template.weight.to_i + amount).clamp(0, 100) / 10.0).round * 10
+    amount = params[:amount].to_s
+    return head :unprocessable_content unless %w[-10 -1 1 10].include?(amount)
 
-    # --- 라이브러리: admin이 개별 템플릿 weight만 조정 (합 100 강제 안 함) ---
-    if @coupon_template.bucket == "library" && current_user.admin?
-      @coupon_template.update!(weight: snapped)
+    library = @coupon_template.bucket == "library" && current_user.admin?
+    message = @coupon_template.with_lock do
+      weight = (@coupon_template.weight + amount.to_i).clamp(0, 100)
 
-      load_personal!
-      load_library! # => @library + @library_active_weight_sum 갱신
-
-      flash.now[:notice] = "라이브러리 가중치를 #{snapped}으로 변경했습니다."
-      return render :update, layout: "application"
+      if weight.zero?
+        @coupon_template.update!(weight: 0, active: false)
+        t("coupon_templates.flash.weight_deactivated")
+      elsif library
+        @coupon_template.update!(weight: weight)
+        t("coupon_templates.flash.library_weight_changed", weight: weight)
+      else
+        @coupon_template.update!(weight: weight)
+        t("coupon_templates.flash.weight_changed", weight: weight)
+      end
     end
 
-    # --- personal: 합계/정규화 신경 쓰지 않고 단순히 weight만 조정 ---
-    if snapped == 0
-      # weight=0이면 자동으로 비활성화(이것만 유지)
-      @coupon_template.update!(weight: 0, active: false)
-      flash.now[:notice] = "가중치를 0으로 내려 비활성화했습니다."
-    else
-      @coupon_template.update!(weight: snapped)
-      flash.now[:notice] = "가중치를 #{snapped}으로 변경했어요."
-    end
-
-    # personal 전체 다시 그림(합계/버튼 disabled 반영)
-    load_personal!
-
-    render :update, layout: "application" # (= personal 프레임 replace)
+    load_library! if library
+    reload_personal_and_flash!(message)
   end
 
   def rebalance_personal
     authorize CouponTemplate, :rebalance_equal?
-    CouponTemplates::WeightBalancer.normalize!(current_user)
-    reload_personal_and_flash!("활성 쿠폰을 균등 분배했습니다.")
+    CouponTemplates::WeightBalancer.normalize!(current_user, equal: true)
+    reload_personal_and_flash!(t("coupon_templates.flash.personal_rebalanced"))
   end
 
   def rebalance_library
@@ -418,7 +396,7 @@ class CouponTemplatesController < ApplicationController
   end
 
   def coupon_template_params
-    params.require(:coupon_template).permit(:title, :weight, :active, :image)
+    params.require(:coupon_template).permit(:title, :image)
   end
 
   def set_form_mode
@@ -433,7 +411,7 @@ class CouponTemplatesController < ApplicationController
   # 프레젠테이션 행 데이터(권한 포함)를 구성
   Row = Struct.new(
     :tpl,
-    :can_destroy,
+    :can_edit, :can_destroy,
     :can_decrease_weight, :decrease_title,
     :can_increase_weight, :increase_title,
     :can_toggle_active,   :toggle_title,
@@ -446,6 +424,7 @@ class CouponTemplatesController < ApplicationController
       pol = Pundit.policy!(current_user, tpl)
       Row.new(
         tpl: tpl,
+        can_edit: pol.update?,
         can_destroy: pol.destroy?
       )
     end
@@ -453,7 +432,6 @@ class CouponTemplatesController < ApplicationController
     rows.each do |row|
       tpl     = row.tpl
       weight  = tpl.weight.to_i
-      active  = tpl.active?
 
       # ← 버튼: weight가 0이면 더 줄일 수 없음
       row.can_decrease_weight =
@@ -470,11 +448,9 @@ class CouponTemplatesController < ApplicationController
           I18n.t("coupon_templates.titles.maximum_weight")
         end
 
-      # ON/OFF 토글: weight=0 인 비활성 상태에서는 활성화할 수 없음
-      row.can_toggle_active =
-        !(!active && weight == 0)
+      row.can_toggle_active = tpl.can_toggle_active?
       row.toggle_title =
-        if !active && weight == 0
+        if !row.can_toggle_active
           I18n.t("coupon_templates.titles.zero_weight_cannot_activate")
         else
           nil
@@ -490,6 +466,7 @@ class CouponTemplatesController < ApplicationController
                .library_scope(current_user, CouponTemplate)
                .includes(image_attachment: :blob)
                .to_a
+    @library_rows = build_rows(@library) if current_user.admin?
     load_adopted_library_source_ids!
     load_library_title_conflict_ids!
   end
@@ -510,12 +487,12 @@ class CouponTemplatesController < ApplicationController
       end
   end
 
-  def reload_personal_and_flash!(message)
+  def reload_personal_and_flash!(message, type: :notice)
     load_personal!
     respond_to do |f|
-      f.html { redirect_to coupon_templates_path, notice: message }
+      f.html { redirect_to coupon_templates_path, flash: { type => message } }
       f.turbo_stream do
-        flash.now[:notice] = message
+        flash.now[type] = message
         render :update, layout: "application"
       end
     end

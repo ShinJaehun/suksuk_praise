@@ -1,13 +1,19 @@
 <%# locals: row: %>
 <% tpl = row.tpl %>
 
-<article id="<%= dom_id(tpl) %>" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-4 px-5 py-4 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] lg:gap-x-6">
+<article id="<%= dom_id(tpl) %>" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-5 py-4 lg:grid-cols-[minmax(0,1fr)_3.5rem_7rem_auto_6rem]">
   <%= render "coupon_templates/coupon_identity", tpl: tpl %>
 
-  <%= render "coupon_templates/status_toggle",
-        tpl: tpl,
-        disabled: !row.can_toggle_active,
-        title: row.toggle_title %>
+  <div class="flex justify-end">
+    <%= render "coupon_templates/row_edit_button", tpl: tpl if row.can_edit %>
+  </div>
+
+  <div class="col-span-2 lg:col-span-1">
+    <%= render "coupon_templates/status_toggle",
+          tpl: tpl,
+          disabled: !row.can_toggle_active,
+          title: row.toggle_title %>
+  </div>
 
   <div class="col-span-2 lg:col-span-1">
     <%= render "coupon_templates/weight_stepper",
@@ -19,9 +25,6 @@
   </div>
 
   <div class="col-span-2 flex justify-end lg:col-span-1">
-    <%= link_to t("ui.edit"),
-          edit_coupon_template_path(tpl),
-          data: { turbo_frame: "modal" },
-          class: "inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2" %>
+    <%= render "coupon_templates/row_delete_button", tpl: tpl if row.can_destroy %>
   </div>
 </article>
