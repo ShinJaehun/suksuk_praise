@@ -59,7 +59,8 @@
 | `ClassroomsController#edit` | `ClassroomPolicy#update?` | 가능 | 담당 학급 또는 manager인 자기 학교 학급만 가능 | 불가 | `manage_structure?`와 `manage_operations?`에 따라 form 영역 분리 |
 | `ClassroomsController#update` | `ClassroomPolicy#update?` | 가능 | 담당 학급 또는 manager인 자기 학교 학급만 가능 | 불가 | admin·manager는 구조 정보, admin·담당 teacher는 운영 설정만 허용. `teacher_ids`는 허용하지 않음 |
 | `ClassroomsController#destroy` | `ClassroomPolicy#destroy?` + model 삭제 guard | 학생 또는 운영 기록이 없는 교실만 가능 | 불가 | 불가 | manager가 담당 teacher여도 불가. teacher membership만 있는 미사용 교실은 admin이 삭제 가능 |
-| `ClassroomsController#refresh_compliment_king` | `ClassroomPolicy#show?` | 가능 | membership 교실이면 가능 | membership 교실이면 가능 | 읽기 액션으로 동작 |
+| `Classrooms::ComplimentKingsController#refresh_compliment_king` | `ClassroomPolicy#refresh_compliment_king?` | 가능 | 해당 교실 teacher membership일 때만 가능 | 불가 | 현재 집계 조회 |
+| `Classrooms::ComplimentRewardsController#select` | `ClassroomPolicy#draw_coupon?` | 가능 | 해당 교실 teacher membership일 때만 가능 | 불가 | 활성 설정·선정 가능일을 검증하여 전체 선정 결과 확정 |
 | `ClassroomsController#student_login_info` | `ClassroomPolicy#manage_members?` | 가능 | 해당 교실 teacher membership일 때만 가능 | 불가 | 학생 로그인 URL/QR/재발급 modal |
 | `ClassroomsController#draw_coupon` | `ClassroomPolicy#draw_coupon?` | 가능 | 해당 교실 teacher membership일 때만 가능 | 불가 | `CouponDraw::Issue`가 대상 학생 소속, daily king, 중복 발급을 추가 검증 |
 | `ClassroomStudentsController#show`, `#dashboard`, `#activity` | `ClassroomPolicy#view_student_data?` + `UserPolicy#show?` | 가능 | URL 교실 teacher membership일 때만 가능 | 본인이며 URL 교실에서 active일 때만 가능 | manager 권한만으로는 불가. 담당 teacher/admin은 inactive 학생의 과거 기록 조회 가능 |
@@ -169,7 +170,7 @@
 - 교실 조회 범위는 `policy_scope(Classroom)`로 role별로 나뉜다.
 - teacher의 수정 권한은 전역 role만으로 충분하지 않고, 해당 교실의 teacher membership이 필요하다.
 - 학생 데이터 조회는 학교 manager에게도 열려 있는 `show?`를 재사용하지 않고 `view_student_data?`를 사용한다. global admin, URL 교실의 실제 담당 teacher, 해당 교실 소속 student만 통과하며 student 본인의 active 상태와 대상 학생 확인은 controller와 `UserPolicy#show?`가 추가 검증한다.
-- `refresh_compliment_king`은 읽기 액션으로 취급되어 `show?`만 요구한다.
+- `refresh_compliment_king`의 읽기 액션은 `refresh_compliment_king?`을 요구하며, 주간·월간 칭찬 보상 선정 확정 및 쿠폰 지급은 `draw_coupon?`을 요구한다.
 
 ### User
 

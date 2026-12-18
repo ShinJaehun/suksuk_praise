@@ -1,0 +1,9 @@
+<%= turbo_stream.replace compliment_reward_button_id(@reward_card) do %>
+  <%= render "classrooms/compliment_reward_button", card: @reward_card %>
+<% end %>
+
+<%= turbo_stream.replace compliment_reward_frame_id(@reward_card) do %>
+  <%= turbo_frame_tag compliment_reward_frame_id(@reward_card) do %>
+    <%= render "classrooms/compliment_reward_card", card: @reward_card %>
+  <% end %>
+<% end %>

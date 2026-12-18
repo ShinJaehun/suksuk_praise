@@ -11,6 +11,10 @@ class Compliment < ApplicationRecord
   scope :given_on, ->(date) { where(given_at: date.all_day) }
   scope :latest_first, -> { order(given_at: :desc, id: :desc) }
 
+  def self.average_count(total_count:, student_count:)
+    student_count.zero? ? Rational(0) : Rational(total_count, student_count)
+  end
+
   def self.cancel_latest_today!(classroom:, receiver_id:, compliment_id:)
     # Serialize grants and cancellations while allowing foreign-key checks from coupon events.
     classroom.with_lock("FOR NO KEY UPDATE", requires_new: true) do

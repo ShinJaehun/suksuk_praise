@@ -93,6 +93,10 @@ class UserCoupon < ApplicationRecord
     )
   end
 
+  def compliment_reward?
+    %w[weekly monthly].include?(issuance_basis) && basis_tag == "#{issuance_basis}_reward"
+  end
+
   private
 
   def user_belongs_to_classroom

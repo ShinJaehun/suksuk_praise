@@ -41,5 +41,20 @@ RSpec.describe "UserCoupons#index", type: :request do
       expect(response.body).to include(first_template.title, second_template.title)
       expect(response.body).not_to include(other_template.title)
     end
+
+    it "labels weekly and monthly compliment reward coupons separately from king coupons" do
+      %w[weekly monthly].each do |period|
+        create(:user_coupon, user: student, classroom: first_classroom, coupon_template: first_template,
+          issuance_basis: period, basis_tag: "#{period}_top")
+        create(:user_coupon, user: student, classroom: first_classroom, coupon_template: first_template,
+          issuance_basis: period, basis_tag: "#{period}_reward")
+      end
+      sign_in teacher
+
+      get user_coupons_path(student)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("주간 칭찬 보상", "월간 칭찬 보상")
+    end
   end
 end

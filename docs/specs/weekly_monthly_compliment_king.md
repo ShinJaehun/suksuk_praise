@@ -7,6 +7,8 @@
 
 이 문서는 현재 구현과 학교 운영일 연동 정책을 설명한다.
 
+독립적으로 확정하는 주간·월간 칭찬 보상 정책은 [`weekly_monthly_compliment_rewards.md`](weekly_monthly_compliment_rewards.md)를 참고한다.
+
 ---
 
 ## 현재 구현

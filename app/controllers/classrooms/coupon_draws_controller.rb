@@ -50,7 +50,7 @@ class Classrooms::CouponDrawsController < ApplicationController
       )
       scope = scope.where(user_id: params[:user_id]) if params[:user_id].present?
 
-      if scope.where("issued_at >= ?", now - DUP_WINDOW).exists?
+      if !CouponDraw::Issue.reward_mode?(mode) && scope.where("issued_at >= ?", now - DUP_WINDOW).exists?
         message = t("coupons.draw.duplicate")
         load_recent_issued_coupons!
         respond_to do |format|
@@ -72,7 +72,8 @@ class Classrooms::CouponDrawsController < ApplicationController
         basis: basis,
         mode: mode,
         issued_by: current_user,
-        target_user_id: params[:user_id]
+        target_user_id: params[:user_id],
+        selection_id: params[:selection_id]
       )
 
       winner = issued.user
@@ -93,7 +94,10 @@ class Classrooms::CouponDrawsController < ApplicationController
       notice_message = t("coupons.draw.success", name: winner.name, title: template.title)
       @play_coupon_animation = true
 
-      if %w[daily weekly monthly].include?(basis)
+      if CouponDraw::Issue.reward_mode?(mode)
+        selection = @classroom.compliment_reward_selections.find_by!(period: basis, period_start_on: issued.period_start_on)
+        @reward_card = ComplimentRewards::Card.new(classroom: @classroom, period: basis, period_start_on: selection.period_start_on, selection: selection)
+      elsif %w[daily weekly monthly].include?(basis)
         enabled_periods = @classroom.enabled_compliment_king_periods
         @selected_period = basis
         @selected_section = build_compliment_king_sections(enabled_periods: enabled_periods).fetch(@selected_period)
@@ -125,7 +129,13 @@ class Classrooms::CouponDrawsController < ApplicationController
       end
     end
   rescue ActiveRecord::RecordNotUnique, PG::UniqueViolation
-    message = t("coupons.draw.already_issued_today")
+    error_key =
+      if CouponDraw::Issue.reward_mode?(mode)
+        CouponDraw::Issue.duplicate_error_key_for(basis)
+      else
+        "coupons.draw.already_issued_today"
+      end
+    message = t(error_key)
     load_recent_issued_coupons!
     respond_to do |format|
       format.html { redirect_to classroom_path(@classroom), alert: message, status: :see_other }
@@ -134,7 +144,7 @@ class Classrooms::CouponDrawsController < ApplicationController
         render "classrooms/draw_coupon", layout: "application", status: :conflict,
           locals: { winner: winner, winner_coupons: winner_coupons, issued_coupons: @issued_coupons }
       end
-      format.json { render json: { ok: false, error: "already_issued_today" }, status: :conflict }
+      format.json { render json: { ok: false, error: error_key.split(".").last }, status: :conflict }
     end
   rescue ActiveRecord::RecordNotFound => e
     message = t("coupons.draw.not_found")

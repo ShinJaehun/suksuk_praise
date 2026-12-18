@@ -69,3 +69,13 @@ ko:
         daily: "오늘의 칭찬왕"
         weekly: "이번 주 칭찬왕"
         monthly: "이번 달 칭찬왕"
+    compliment_rewards:
+      titles:
+        weekly: "주간 칭찬 보상"
+        monthly: "월간 칭찬 보상"
+      setting_descriptions:
+        weekly: "해당 주의 학급 평균 이상으로 칭찬받은 학생을 보상합니다."
+        monthly: "해당 월의 학급 평균 이상으로 칭찬받은 학생을 보상합니다."
+      average: "학급 평균 %{average}회 (칭찬 %{compliments}회 / 학생 %{students}명)"
+      empty: "선정할 학생이 없습니다."
+      inactive_student: "현재 재적 학생이 아닙니다."

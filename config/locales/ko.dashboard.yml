@@ -60,11 +60,15 @@ ko:
       compliments: "받은 칭찬"
       issued: "쿠폰 발급"
       used: "쿠폰 사용"
+      average:
+        week: "주간 평균"
+        month: "월간 평균"
     comparison:
       metric_navigation: "비교 지표 선택"
       compliments: "받은 칭찬"
       issued: "쿠폰 발급"
       used: "쿠폰 사용"
+      average: "학급 평균 %{average}회"
     counts:
       compliments: "%{count}회"
       issued: "%{count}장"

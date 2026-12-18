@@ -72,6 +72,7 @@ RSpec.describe "Classroom form settings", type: :request do
       expect(classroom.daily_compliment_king_enabled?).to eq(false)
       expect(classroom.weekly_compliment_king_enabled?).to eq(true)
       expect(classroom.monthly_compliment_king_enabled?).to eq(true)
+      expect(classroom).to have_attributes(weekly_compliment_reward_enabled: false, monthly_compliment_reward_enabled: false)
       expect(classroom.message_policy).to eq("student_initiated")
       expect(classroom.classroom_memberships.teacher).to be_empty
     end

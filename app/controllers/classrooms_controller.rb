@@ -67,6 +67,7 @@ class ClassroomsController < ApplicationController
     @enabled_compliment_king_periods = context.enabled_compliment_king_periods
     @refreshable_compliment_king_periods = context.refreshable_compliment_king_periods
     @compliment_king_period_cards = context.compliment_king_period_cards
+    @compliment_reward_cards = policy(@classroom).draw_coupon? ? context.compliment_reward_cards : []
     @student_grid_locals = context.student_grid_locals(
       can_manage_classroom_members: @can_manage_classroom_members,
       include_coupon_counts: policy(@classroom).view_student_data?
@@ -140,6 +141,8 @@ class ClassroomsController < ApplicationController
       daily_compliment_king_enabled
       weekly_compliment_king_enabled
       monthly_compliment_king_enabled
+      weekly_compliment_reward_enabled
+      monthly_compliment_reward_enabled
       message_policy
     ]
   end

@@ -116,6 +116,11 @@ end
 상세 정책과 향후 학교 운영일 연동 계획은
 [`weekly_monthly_compliment_king.md`](../specs/weekly_monthly_compliment_king.md)를 참고한다.
 
+- 주간·월간 칭찬 보상은 현재 재적 학생 전체의 평균 이상 학생을 `ComplimentRewards::Select`에서 선정하고, `ComplimentRewardSelection`에 확정 집계를 보존한다.
+- 칭찬 등록·취소와 선정 확정은 교실 잠금으로 직렬화한다. 확정 후에는 원래 선정 결과를 사용한다.
+- 칭찬 보상과 학급 전체 한눈에 보기의 평균 계산은 `Compliment.average_count`를 공유한다. 칭찬 0회 학생도 분모에 포함한다.
+- 상세 정책은 [`weekly_monthly_compliment_rewards.md`](../specs/weekly_monthly_compliment_rewards.md)를 참고한다.
+
 ---
 
 ## 7. 테스트 우선순위

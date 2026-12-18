@@ -99,6 +99,17 @@
               <span class="block text-sm text-slate-500">이번 달 기준으로 가장 많이 칭찬받은 학생을 표시합니다.</span>
             </span>
           </label>
+
+          <% Classroom::COMPLIMENT_REWARD_PERIODS.each do |period| %>
+            <label class="flex items-start gap-3 rounded-xl border border-slate-200 p-4 hover:bg-slate-50">
+              <%= f.check_box "#{period}_compliment_reward_enabled",
+                    class: "mt-1 rounded border-slate-300 text-sky-600 focus:ring-sky-500" %>
+              <span class="space-y-1">
+                <span class="block text-sm font-semibold text-slate-800"><%= t("classrooms.compliment_rewards.titles.#{period}") %></span>
+                <span class="block text-sm text-slate-500"><%= t("classrooms.compliment_rewards.setting_descriptions.#{period}") %></span>
+              </span>
+            </label>
+          <% end %>
         </div>
       </section>
 

@@ -45,6 +45,14 @@
   <% end %>
 <% end %>
 
+<% if @reward_card.present? %>
+  <%= turbo_stream.replace compliment_reward_frame_id(@reward_card) do %>
+    <%= turbo_frame_tag compliment_reward_frame_id(@reward_card) do %>
+      <%= render "classrooms/compliment_reward_card", card: @reward_card %>
+    <% end %>
+  <% end %>
+<% end %>
+
 <% if winner.present? && !@play_coupon_animation %>
   <%= turbo_stream.update dom_target(@classroom, winner, :held_coupon_count) do %>
     <%= t("classrooms.student_card.held_coupon_count_html", value: tag.strong(winner_coupons.size)) %>

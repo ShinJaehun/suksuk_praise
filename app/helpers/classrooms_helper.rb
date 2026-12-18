@@ -11,6 +11,14 @@ module ClassroomsHelper
     dom_id(classroom, :"compliment_king_#{period}")
   end
 
+  def compliment_reward_frame_id(card)
+    dom_id(card.classroom, :"compliment_reward_#{card.period}_#{card.period_start_on.iso8601}")
+  end
+
+  def compliment_reward_button_id(card)
+    "#{compliment_reward_frame_id(card)}_button"
+  end
+
   def compliment_king_board_classes(period_count)
     base = "grid gap-4"
     columns =

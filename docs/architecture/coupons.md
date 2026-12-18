@@ -136,6 +136,11 @@ end
 칭찬왕 집계와 향후 학교 운영일 연동 정책은
 [`weekly_monthly_compliment_king.md`](../specs/weekly_monthly_compliment_king.md)를 참고한다.
 
+- 주간·월간 칭찬 보상은 확정된 `ComplimentRewardSelection`을 기준으로 `weekly_reward`, `monthly_reward` basis tag를 사용해 발급한다. 기존 주간·월간 칭찬왕의 `*_top` 지급과 독립적이다.
+- 칭찬 보상은 해당 기능이 활성화된 상태에서 그 기간의 마지막 학교 운영일에만 지급할 수 있으며, 미지급 보상을 이후 날짜로 이월하지 않는다. 확정 선정 이력과 이미 지급된 쿠폰은 보존한다.
+- 보상 유형별 중복을 기존 기간 중복 조회 및 신규 partial unique index로 차단하며, 확정 이후 칭찬 취소와 순위 변경은 보상에 소급 적용하지 않는다.
+- 상세 정책은 [`weekly_monthly_compliment_rewards.md`](../specs/weekly_monthly_compliment_rewards.md)를 참고한다.
+
 ### CouponUseRequest
 
 학생은 보유 쿠폰을 직접 사용 처리하지 않고 쿠폰 사용 요청을 생성한다.

@@ -51,6 +51,8 @@ Rails.application.routes.draw do
     member do
       post :refresh_compliment_king,
         to: "classrooms/compliment_kings#refresh_compliment_king"
+      post :select_compliment_reward,
+        to: "classrooms/compliment_rewards#select"
       get :student_login_info,
         to: "classrooms/student_logins#student_login_info"
       get :student_login_qr,

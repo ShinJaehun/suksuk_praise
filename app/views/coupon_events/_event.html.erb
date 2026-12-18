@@ -9,6 +9,10 @@
     <span class="font-semibold text-slate-800"><%= event.metadata["target_user_name"].presence || event.user_coupon&.user&.name || "-" %></span>
     <span class="text-slate-400">·</span>
     <span class="font-semibold text-slate-900"><%= event.coupon_template&.title || "-" %></span>
+    <% if event.user_coupon&.compliment_reward? %>
+      <%= coupon_basis_badge(event.user_coupon) %>
+      <%= coupon_period_tag(event.user_coupon) %>
+    <% end %>
     <% badge_class = event.action == "issued" ?
          "rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700" :
          "rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700" %>

@@ -111,12 +111,34 @@ RSpec.describe Dashboard::ClassroomAnalytics, type: :service do
       { compliments_count: 0, issued_count: 0, used_count: 0 }
     ])
     expect(result.student_rows.map { |row| row[:bar_percent] }).to eq([ 100, 50, 0 ])
+    expect(result.student_rows.map { |row| row[:above_average_percent] }).to eq([ 50, 0, 0 ])
+    expect(result.average_bar_percent).to eq(50)
     expect(result.summary).to eq(
       compliments_count: 3,
+      compliments_average: Rational(1),
       issued_count: 2,
       used_count: 1,
       zero_compliment_students_count: 1
     )
+  end
+
+  it "uses the exact average and unrounded compliment bar proportions" do
+    first = add_student(classroom)
+    second = add_student(classroom)
+    add_student(classroom)
+
+    3.times do
+      create(:compliment, classroom: classroom, receiver: first, giver: teacher, given_at: range.begin)
+    end
+    create(:compliment, classroom: classroom, receiver: second, giver: teacher, given_at: range.begin)
+
+    result = described_class.call(classroom: classroom, time_range: range, metric: "compliments")
+
+    expect(result.summary[:compliments_average]).to eq(Rational(4, 3))
+    expect(result.average_bar_percent).to be_within(0.000001).of(100 * Rational(4, 9))
+    expect(result.student_rows[0][:above_average_percent]).to be_within(0.000001).of(100 * Rational(5, 9))
+    expect(result.student_rows[1][:bar_percent]).to be_within(0.000001).of(100 * Rational(1, 3))
+    expect(result.student_rows[1][:above_average_percent]).to eq(0)
   end
 
   it "changes selected values and percentages with the metric" do
@@ -141,6 +163,8 @@ RSpec.describe Dashboard::ClassroomAnalytics, type: :service do
 
     expect(result.student_rows.map { |row| row[:selected_metric_count] }).to eq([ 2, 1 ])
     expect(result.student_rows.map { |row| row[:bar_percent] }).to eq([ 100, 50 ])
+    expect(result.average_bar_percent).to be_nil
+    expect(result.student_rows.map { |row| row[:above_average_percent] }).to all(be_nil)
   end
 
   it "returns zero percentages when every selected value is zero" do
@@ -151,5 +175,17 @@ RSpec.describe Dashboard::ClassroomAnalytics, type: :service do
 
     expect(result.student_rows.map { |row| row[:selected_metric_count] }).to eq([ 0, 0 ])
     expect(result.student_rows.map { |row| row[:bar_percent] }).to eq([ 0, 0 ])
+  end
+
+  it "returns a zero compliment average for empty classrooms and students with no compliments" do
+    empty_result = described_class.call(classroom: classroom, time_range: range, metric: "compliments")
+    expect(empty_result.summary[:compliments_average]).to eq(0)
+    expect(empty_result.average_bar_percent).to eq(0)
+
+    add_student(classroom)
+    result = described_class.call(classroom: classroom, time_range: range, metric: "compliments")
+    expect(result.summary[:compliments_average]).to eq(0)
+    expect(result.average_bar_percent).to eq(0)
+    expect(result.student_rows.first[:above_average_percent]).to eq(0)
   end
 end

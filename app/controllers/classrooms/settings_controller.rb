@@ -38,6 +38,8 @@ class Classrooms::SettingsController < ApplicationController
       daily_compliment_king_enabled
       weekly_compliment_king_enabled
       monthly_compliment_king_enabled
+      weekly_compliment_reward_enabled
+      monthly_compliment_reward_enabled
       message_policy
     ]
   end
