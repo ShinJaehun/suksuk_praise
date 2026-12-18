@@ -63,7 +63,7 @@
 - global admin은 학교 운영 정보에서 teacher를 학교 manager로 지정하거나 member로 해제할 수 있다. member는 자기 학교를 읽고, manager와 global admin은 SchoolClosure를 등록·수정·삭제할 수 있다.
 - 공식 공휴일 자동 정기 동기화 설정과 캘린더형 휴일 UI는 아직 구현되지 않았다. 학생 구성원 관리와 쿠폰·칭찬·메시지 등 수업 운영 기능 전체의 manager 권한 확장도 아직 구현되지 않았다.
 - 확정된 학교 운영 정책은 [`school_operations.md`](school_operations.md), 학교와 교실의 불변조건은 [`school_classroom_boundaries.md`](school_classroom_boundaries.md)에 정리한다.
-- `/classrooms/:id/edit`에서 admin과 해당 학교 manager는 이름·학년을 관리한다. 학교는 읽기 전용으로 표시되고 누구도 변경할 수 없다. 담당 teacher는 이 화면에서 칭찬왕 사용 여부와 메시지 정책만 관리하며 이름·학교·학년을 변경할 수 없다. manager는 실제 담당 teacher인 경우에만 운영 설정 권한도 함께 가진다.
+- `/classrooms/:id/edit`에서 admin과 해당 학교 manager는 이름·학년을 관리한다. 학교는 읽기 전용으로 표시되고 누구도 변경할 수 없다. 담당 teacher는 칭찬왕 사용 여부와 메시지 정책을 관리하며 이름·학교·학년을 변경할 수 없다. manager는 실제 담당 teacher인 경우에만 운영 설정 권한도 함께 가진다. 칭찬 지급 권한이 있으면 이 화면에서 브라우저의 칭찬 효과음 설정을 즉시 변경할 수 있다.
 - 학교 manager는 담당 teacher가 아니라면 학생 구성원 관리와 운영 설정 권한을 얻지 않는다. `/classrooms/:id/members`는 기존 `manage_members?` 기준의 구성원 관리 화면이다.
 - 교실 hard delete는 global admin만 실행할 수 있다. 담당 teacher와 학교 manager는 담당 여부와 무관하게 삭제할 수 없다.
 - global admin도 active/inactive 학생 membership이나 칭찬, 발급 쿠폰, 쿠폰 요청·이벤트, 학생 메시지 등 운영 기록이 있는 교실은 삭제할 수 없다. teacher membership만 남은 미사용 교실은 삭제할 수 있으며 이때 teacher 계정은 유지되고 해당 교실 membership만 제거된다.

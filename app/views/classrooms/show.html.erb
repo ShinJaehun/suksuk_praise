@@ -12,14 +12,6 @@
 
       <div class="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
         <% if @can_create_compliment %>
-          <button type="button" aria-pressed="true"
-                  data-compliment-feedback-target="soundToggle"
-                  data-action="compliment-feedback#toggleSound"
-                  class="group self-start rounded-lg border border-slate-300 bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200 sm:self-auto">
-            <%= t("classrooms.show.compliment_sound") %>
-            <span aria-hidden="true" class="hidden group-aria-pressed:inline"><%= t("classrooms.show.compliment_sound_on") %></span>
-            <span aria-hidden="true" class="group-aria-pressed:hidden"><%= t("classrooms.show.compliment_sound_off") %></span>
-          </button>
           <audio hidden preload="auto" src="<%= asset_path("retro_coin.wav") %>" data-compliment-feedback-target="audio"></audio>
         <% end %>
 

@@ -19,6 +19,7 @@ RSpec.describe "Classroom form settings", type: :request do
       expect(response.body).to include("message_policy")
       expect(response.body).to include("교실 이름은 50자 이내로 입력해 주세요.")
       expect(response.body).to include('name="classroom[school_id]"')
+      expect(response.body).not_to include('data-compliment-feedback-target="soundToggle"')
     end
 
     it "shows structure settings without teacher assignment or operation settings to a manager" do
@@ -152,6 +153,7 @@ RSpec.describe "Classroom form settings", type: :request do
       expect(response.body).not_to include("칭찬왕 설정")
       expect(response.body).not_to include("메시지 관리")
       expect(response.body).not_to include("message_policy")
+      expect(response.body).not_to include('data-compliment-feedback-target="soundToggle"')
     end
 
     it "shows operation settings to a manager assigned as the classroom teacher" do
@@ -170,6 +172,7 @@ RSpec.describe "Classroom form settings", type: :request do
       expect(response.body).to include("칭찬왕 설정")
       expect(response.body).to include("메시지 관리")
       expect(response.body).to include("message_policy")
+      expect(response.body).to include('data-compliment-feedback-target="soundToggle"')
     end
 
     it "shows only operation settings to an assigned regular teacher" do
@@ -186,6 +189,15 @@ RSpec.describe "Classroom form settings", type: :request do
       expect(response.body).not_to include('name="classroom[teacher_ids][]"')
       expect(response.body).to include('name="classroom[daily_compliment_king_enabled]"')
       expect(response.body).to include('name="classroom[message_policy]"')
+      document = Nokogiri::HTML(response.body)
+      sound_toggle = document.at_css('button[data-compliment-feedback-target="soundToggle"]')
+      expect(sound_toggle).to be_present
+      expect(sound_toggle["type"]).to eq("button")
+      expect(sound_toggle["role"]).to eq("switch")
+      expect(sound_toggle["aria-checked"]).to eq("true")
+      expect(sound_toggle["aria-label"]).to eq(I18n.t("classrooms.show.compliment_sound"))
+      expect(sound_toggle.ancestors("form")).to be_empty
+      expect(document.at_css('audio[data-compliment-feedback-target="audio"]')).to be_nil
     end
 
     it "shows structure and operation settings to an admin" do
@@ -202,6 +214,7 @@ RSpec.describe "Classroom form settings", type: :request do
       )
       expect(response.body).not_to include('name="classroom[school_id]"')
       expect(response.body).to include(school.name)
+      expect(response.body).to include('data-compliment-feedback-target="soundToggle"')
     end
   end
 

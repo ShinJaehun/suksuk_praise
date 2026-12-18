@@ -8,15 +8,20 @@ export default class extends Controller {
 
   initialize() {
     this.soundEnabled = true
+    this.loadSoundPreference()
+  }
+
+  connect() {
+    this.loadSoundPreference()
+    this.updateSoundToggle()
+  }
+
+  loadSoundPreference() {
     try {
       this.soundEnabled = localStorage.getItem(soundPreferenceKey) !== "off"
     } catch {
       // The browser can block access to storage.
     }
-  }
-
-  connect() {
-    this.updateSoundToggle()
   }
 
   disconnect() {
@@ -26,7 +31,7 @@ export default class extends Controller {
   toggleSound() {
     this.soundEnabled = !this.soundEnabled
     this.updateSoundToggle()
-    if (!this.soundEnabled) this.audioTarget.pause()
+    if (!this.soundEnabled && this.hasAudioTarget) this.audioTarget.pause()
 
     try {
       localStorage.setItem(soundPreferenceKey, this.soundEnabled ? "on" : "off")
@@ -55,11 +60,13 @@ export default class extends Controller {
   }
 
   updateSoundToggle() {
-    this.soundToggleTarget.setAttribute("aria-pressed", String(this.soundEnabled))
+    if (this.hasSoundToggleTarget) {
+      this.soundToggleTarget.setAttribute("aria-checked", String(this.soundEnabled))
+    }
   }
 
   async playSound() {
-    if (!this.soundEnabled || !this.audioTarget.paused) return
+    if (!this.soundEnabled || !this.hasAudioTarget || !this.audioTarget.paused) return
 
     try {
       this.audioTarget.currentTime = 0
